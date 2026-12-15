@@ -1,0 +1,77 @@
+@import "tailwindcss";
+
+@theme {
+  --color-navy: #3c4183;
+  --color-navy-900: #161a45;
+  --color-navy-800: #1e2358;
+  --color-navy-700: #2a2f6e;
+  --color-sky: #08a8e4;
+  --color-sky-600: #0082c7;
+  --color-sky-50: #eaf7fc;
+  --color-mist: #eef6fb;
+  --color-ink: #20243a;
+  --color-slate: #5b6178;
+  --font-display: "Roboto Condensed Variable", "Roboto Condensed", "Arial Narrow", system-ui, sans-serif;
+  --font-sans: "Roboto Condensed Variable", "Roboto Condensed", "Arial Narrow", system-ui, sans-serif;
+  --ease-premium: cubic-bezier(0.22, 1, 0.36, 1);
+  /* tokens shared with the enquiry / tracking / careers / chat components */
+  --color-brand: #3c4183;
+  --color-brand-deep: #2a2f6e;
+  --color-indigo: #3c4183;
+  --color-heading: #3c4183;
+  --color-body: #4f566b;
+  --color-muted: #6b7286;
+  --color-line: #e5e9f0;
+  --color-soft: #f5f8fb;
+  --shadow-soft: 0 1px 2px rgb(30 35 88 / .04), 0 10px 30px -12px rgb(30 35 88 / .12);
+  --shadow-lift: 0 2px 6px rgb(30 35 88 / .05), 0 30px 60px -24px rgb(30 35 88 / .25);
+  --shadow-glow: 0 14px 30px -12px rgb(8 168 228 / .55);
+}
+
+@layer base {
+  html { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+  html.lenis, html.lenis body { height: auto; }
+  .lenis.lenis-smooth { scroll-behavior: auto !important; }
+  body { @apply bg-white text-ink font-sans; overflow-x: clip; }
+  h1, h2, h3, h4 { @apply font-display text-navy; letter-spacing: -0.005em; }
+  ::selection { background: var(--color-sky); color: white; }
+  :focus-visible { outline: 2px solid var(--color-sky); outline-offset: 3px; border-radius: 6px; }
+  img { user-select: none; }
+}
+
+@layer components {
+  .container-x { @apply mx-auto w-full max-w-[1320px] px-5 sm:px-8 lg:px-12; }
+  .eyebrow { @apply inline-flex items-center gap-2 text-sm font-medium text-sky-600; }
+  .eyebrow::before { content: ""; @apply h-[7px] w-[7px] rounded-full bg-sky; box-shadow: 0 0 0 4px rgb(8 168 228 / .15); }
+  .display-xl { font-size: clamp(2.9rem, 7.4vw, 7.4rem); line-height: .95; letter-spacing: -0.01em; }
+  .display-lg { font-size: clamp(2.3rem, 5vw, 4.6rem); line-height: 1; letter-spacing: -0.01em; }
+  .display-md { font-size: clamp(1.9rem, 3.4vw, 3.1rem); line-height: 1.05; letter-spacing: -0.01em; }
+  .muted-tail { @apply text-navy/35; }
+  .lead { @apply text-lg leading-relaxed text-slate; }
+  .grain::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .07; mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .img-fallback { background: radial-gradient(120% 90% at 20% 10%, #0f8fd0 0%, #2a2f6e 55%, #161a45 100%); }
+  .outline-text { color: transparent; -webkit-text-stroke: 1.5px var(--color-navy); }
+  .wrap { @apply mx-auto w-full max-w-[1320px] px-5 sm:px-8 lg:px-12; }
+  .sec { @apply py-16 sm:py-20 lg:py-24; }
+  .kicker { @apply inline-flex items-center gap-2 text-sm font-medium text-sky-600; }
+  .card { @apply rounded-xl border border-line bg-white; }
+  .field { @apply w-full rounded-lg border border-line bg-white px-4 py-3.5 text-ink outline-none transition placeholder:text-slate/50 focus:border-sky focus:ring-4 focus:ring-sky/15; }
+  .field-error { @apply border-red-400 focus:border-red-500 focus:ring-red-500/15; }
+  .label { @apply mb-1.5 block text-sm font-semibold text-navy; }
+  .dotgrid { background-image: radial-gradient(rgb(8 168 228 / .16) 1px, transparent 1px); background-size: 22px 22px; }
+  .btn-logo { background: linear-gradient(135deg, var(--color-navy), var(--color-sky-600)); }
+  .media-fallback { background: radial-gradient(600px 300px at 20% 10%, #dff3fc, transparent 70%), radial-gradient(500px 300px at 90% 90%, #e5e7f5, transparent 70%), #f2f5f9; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
+}
+
+@keyframes marquee { to { transform: translateX(-50%); } }
+@keyframes floaty { 50% { transform: translateY(-10px); } }
+@keyframes pulse-ring { 0% { transform: scale(.6); opacity: .9 } 100% { transform: scale(2.4); opacity: 0 } }
+@keyframes scroll-dot { 0% { transform: translateY(0); opacity: 1 } 80% { transform: translateY(14px); opacity: 0 } 100% { opacity: 0 } }
+@keyframes route-flow { to { stroke-dashoffset: -320; } }

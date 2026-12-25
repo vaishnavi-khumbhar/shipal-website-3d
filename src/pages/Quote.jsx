@@ -7,8 +7,8 @@ export default function Quote() {
   return (
     <>
       <Seo
-        title="Get a Freight Quote | Ocean, Air & Road Freight – Shipal"
-        description="Request a quote from Shipal for ocean freight, air freight, road transport, custom clearance, warehousing or reefer shipments to and from India."
+        title="Get a Freight Quote | Ocean & Air Freight – Shipal"
+        description="Request a quote from Shipal for ocean freight, air freight, custom clearance, warehousing or reefer shipments to and from India."
         path="/quote"
       />
       <section className="relative overflow-hidden pb-24 pt-32 sm:pt-40">
@@ -16,7 +16,7 @@ export default function Quote() {
           <div className="lg:col-span-5">
             <Reveal><span className="eyebrow">Get a quote</span></Reveal>
             <MaskHeading as="h1" immediate delay={0.3} className="display-lg mt-5" lines={['Shipment', <span key="m" className="muted-tail">Enquiry Form.</span>]} />
-            <Reveal delay={0.5}><p className="lead mt-6 max-w-md">Share what you’re moving and where. Our Mumbai team will respond with options across ocean, air and road.</p></Reveal>
+            <Reveal delay={0.5}><p className="lead mt-6 max-w-md">Share what you’re moving and where. Our Mumbai team will respond with options across ocean and air.</p></Reveal>
             <Reveal delay={0.6} className="mt-10 space-y-4 text-navy">
               <a href={`tel:${COMPANY.mobileHref}`} className="flex items-center gap-3 hover:text-sky-600"><Phone size={18} className="text-sky-600" /> {COMPANY.mobile}</a>
               <a href={COMPANY.whatsapp} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 hover:text-sky-600"><MessageCircle size={18} className="text-sky-600" /> WhatsApp us</a>

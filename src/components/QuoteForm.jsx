@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Ship, Plane, Truck, FileCheck2, Warehouse, ArrowLeft, ArrowRight, Check, Loader2, Sparkles, Mail, Copy, AlertTriangle, PartyPopper } from 'lucide-react';
+import { Ship, Plane, FileCheck2, Warehouse, ArrowLeft, ArrowRight, Check, Loader2, Sparkles, Mail, Copy, AlertTriangle, PartyPopper } from 'lucide-react';
 import { api, ApiUnavailable } from '../lib/api';
 import { saveDraft, loadDraft, markDone } from '../lib/enquiry';
 import { company } from '../data/content.js';
@@ -11,7 +11,6 @@ import { ease } from './ui';
 const modes = [
   { v: 'sea', label: 'By Sea', icon: Ship },
   { v: 'air', label: 'By Air', icon: Plane },
-  { v: 'road', label: 'By Road', icon: Truck },
   { v: 'customs', label: 'Custom Clearance', icon: FileCheck2 },
   { v: 'warehousing', label: 'Warehousing', icon: Warehouse },
 ];
@@ -153,7 +152,7 @@ export default function QuoteForm() {
               <div className="space-y-6">
                 <fieldset>
                   <legend className="label">Shipment Mode <span className="text-brand">*</span></legend>
-                  <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-5">
+                  <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
                     {modes.map((m) => (
                       <button type="button" key={m.v} onClick={() => set('mode')(m.v)} aria-pressed={d.mode === m.v}
                         className={`flex min-h-24 flex-col items-center justify-center gap-2 rounded-2xl border p-3 text-center text-sm font-semibold transition-all duration-300 ${d.mode === m.v ? 'border-brand bg-brand text-white shadow-glow' : 'border-line bg-white text-ink hover:border-brand/60'}`}>

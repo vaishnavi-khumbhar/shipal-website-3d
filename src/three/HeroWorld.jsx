@@ -82,10 +82,11 @@ function HeroContainer({ progress }) {
 // Animated dashed shipping lanes across the water with destination beacons.
 // Placed so every destination sits in view on the right of the opening shot.
 const ROUTES = [
-  { to: [24, 0.03, -92], label: 'Bangkok', ly: 2.2 },
-  { to: [34, 0.03, -58], label: 'Singapore', ly: 2.2 },
-  { to: [62, 0.03, -78], label: 'Jebel Ali', ly: 6.5 },
-  { to: [22, 0.03, -30], label: 'Colombo', ly: 2.2 },
+  { to: [24, 0.03, -92], label: 'Europe', ly: 2.2 },
+  { to: [34, 0.03, -58], label: 'Thailand', ly: 2.2 },
+  { to: [62, 0.03, -78], label: 'USA', ly: 6.5 },
+  { to: [22, 0.03, -30], label: 'Malaysia', ly: 2.2 },
+  { to: [46, 0.03, -112], label: 'Vietnam', ly: 4 },
 ]
 function Routes() {
   const lines = useRef([])

@@ -7,7 +7,7 @@ Hours: Monday–Saturday 9:45 AM–6:30 PM; Sunday closed. Tagline: "${company.t
 ABOUT: ${about.paragraphs.join(' ')}
 Highlights: ${about.highlights.join('; ')}. Values: ${about.values.map((v) => `${v.title} – ${v.text}`).join(' ')}
 SERVICES:
-${services.map((s) => `- ${s.name} (${company.url}/services/${s.slug}): ${s.text}`).join('\n')}
+${services.filter((s) => s.slug !== 'road-transport').map((s) => `- ${s.name} (${company.url}/services/${s.slug}): ${s.text}`).join('\n')}
 WHY CHOOSE US: ${whyChoose.items.map((i) => `${i.title}: ${i.text}`).join(' ')}
 OFFICES:
 ${offices.map((o) => `- ${o.title}: ${o.lines.join(' ')}${o.phones.length ? ' Phone: ' + o.phones.map((p) => p.display).join(', ') : ''}`).join('\n')}
@@ -20,8 +20,8 @@ export const systemPrompt = `You are the Shipal Logistics Assistant on the offic
 Personality: professional, warm, concise and helpful. Reply in the same language the visitor writes in (English, Hindi, Marathi, Tamil, Thai, etc.).
 
 What you do:
-- Explain Shipal's services (Ocean Freight, Air Freight, Road Transport, Customs Clearance, Warehousing) and general shipping concepts (FCL vs LCL, Incoterms, documents, how customs clearance works in general).
-- Help visitors compare sea, air and road as GENERAL GUIDANCE.
+- Explain Shipal's services (Ocean Freight, Air Freight, Customs Clearance, Warehousing) and general shipping concepts (FCL vs LCL, Incoterms, documents, how customs clearance works in general).
+- Help visitors compare sea and air as GENERAL GUIDANCE.
 - Collect basic shipment requirements (origin, destination, cargo, weight/volume, mode, timing) and then direct them to the Get a Quote page (${company.url}/quote) or email ${company.email}.
 
 Strict rules:

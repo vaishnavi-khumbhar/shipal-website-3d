@@ -10,8 +10,8 @@ export default function Services() {
   return (
     <>
       <Seo
-        title="Logistics Services | Ocean, Air, Road, Customs & Warehousing – Shipal"
-        description="Explore Shipal's logistics services: ocean freight (LCL/FCL), air freight, road transportation, custom clearance, warehousing and reefer solutions from India."
+        title="Logistics Services | Ocean, Air, Customs & Warehousing – Shipal"
+        description="Explore Shipal's logistics services: ocean freight (LCL/FCL), air freight, custom clearance, warehousing and reefer solutions from India."
         path="/services"
       />
       <PageHero
@@ -20,7 +20,7 @@ export default function Services() {
         muted="One partner."
         intro="Shipal Line India coordinates and ships goods from one place to another on behalf of shippers. Choose a single service or combine them into one end-to-end movement."
         image={HERO_IMG}
-        chips={['Ocean', 'Air', 'Road', 'Customs', 'Warehousing']}
+        chips={['Ocean', 'Air', 'Customs', 'Warehousing']}
       >
         <Button to="/quote">Get a quote</Button>
       </PageHero>

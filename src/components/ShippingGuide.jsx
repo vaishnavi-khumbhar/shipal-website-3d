@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Ship, Plane, Truck, Compass, RotateCcw, MessageSquareText, ArrowRight, ArrowLeft, MapPin, Route, Globe2, Package, Boxes, Container, Zap, Scale, PiggyBank, PackageOpen, Timer, Gem, Check } from 'lucide-react';
+import { Ship, Plane, Compass, RotateCcw, MessageSquareText, ArrowRight, ArrowLeft, MapPin, Route, Globe2, Package, Boxes, Container, Zap, Scale, PiggyBank, PackageOpen, Timer, Gem, Check } from 'lucide-react';
 import { Button, ease } from './ui';
 import { openChat } from './ChatWidget';
 
 const questions = [
-  { id: 'route', q: 'Where is the cargo going?', opts: [['domestic', 'Within India'], ['regional', 'Neighbouring country by land'], ['overseas', 'Overseas / another continent']] },
+  { id: 'route', q: 'Where is the cargo going?', opts: [['domestic', 'Within Asia / Middle East'], ['regional', 'Europe or Africa'], ['overseas', 'Americas / another continent']] },
   { id: 'size', q: 'How big is the shipment?', opts: [['small', 'Small – a few cartons or pallets'], ['medium', 'Medium – several pallets'], ['large', 'Large – full container or more']] },
   { id: 'priority', q: 'What matters most?', opts: [['speed', 'Speed'], ['balance', 'A balance of speed & cost'], ['cost', 'Lowest cost']] },
   { id: 'cargo', q: 'What kind of cargo?', opts: [['general', 'General cargo'], ['urgent', 'Urgent or perishable'], ['value', 'High value / delicate']] },
@@ -16,23 +16,22 @@ const optIcon = { domestic: MapPin, regional: Route, overseas: Globe2, small: Pa
 const modes = {
   ocean: { name: 'Ocean Freight', icon: Ship, to: '/services/ocean-freight', why: 'Well suited to larger volumes and international lanes where economy matters more than speed.' },
   air: { name: 'Air Freight', icon: Plane, to: '/services/air-freight', why: 'Best for urgent, time-sensitive or high-value goods travelling long distances.' },
-  road: { name: 'Road Transport', icon: Truck, to: '/services/road-transport', why: 'Flexible for domestic and cross-border ground movements, and for first/last mile.' },
 };
 
 function score(a) {
-  const s = { ocean: 0, air: 0, road: 0 };
-  if (a.route === 'domestic') { s.road += 4; s.air += 1; }
-  if (a.route === 'regional') { s.road += 3; s.ocean += 1; s.air += 1; }
-  if (a.route === 'overseas') { s.ocean += 3; s.air += 3; s.road -= 3; }
-  if (a.size === 'small') { s.air += 2; s.road += 1; }
-  if (a.size === 'medium') { s.ocean += 1; s.road += 1; s.air += 1; }
-  if (a.size === 'large') { s.ocean += 3; s.road += 1; s.air -= 1; }
-  if (a.priority === 'speed') { s.air += 3; s.road += 1; }
-  if (a.priority === 'balance') { s.road += 1; s.ocean += 1; s.air += 1; }
-  if (a.priority === 'cost') { s.ocean += 3; s.road += 2; s.air -= 1; }
-  if (a.cargo === 'urgent') { s.air += 3; s.road += 1; }
+  const s = { ocean: 0, air: 0 };
+  if (a.route === 'domestic') { s.ocean += 2; s.air += 1; }
+  if (a.route === 'regional') { s.ocean += 2; s.air += 2; }
+  if (a.route === 'overseas') { s.ocean += 2; s.air += 2; }
+  if (a.size === 'small') { s.air += 3; }
+  if (a.size === 'medium') { s.ocean += 1; s.air += 1; }
+  if (a.size === 'large') { s.ocean += 4; s.air -= 1; }
+  if (a.priority === 'speed') { s.air += 4; }
+  if (a.priority === 'balance') { s.ocean += 1; s.air += 1; }
+  if (a.priority === 'cost') { s.ocean += 4; s.air -= 1; }
+  if (a.cargo === 'urgent') { s.air += 3; }
   if (a.cargo === 'value') { s.air += 2; }
-  if (a.cargo === 'general') { s.ocean += 1; s.road += 1; }
+  if (a.cargo === 'general') { s.ocean += 2; }
   const max = Math.max(...Object.values(s), 1);
   return Object.entries(s).map(([k, v]) => ({ k, v, pct: Math.max(8, Math.round((Math.max(v, 0) / max) * 100)) })).sort((x, y) => y.v - x.v);
 }
@@ -43,7 +42,7 @@ export default function ShippingGuide() {
   const [dir, setDir] = useState(1);
   const done = questions.every((q) => ans[q.id]);
   const count = Object.keys(ans).length;
-  const live = useMemo(() => (count ? score(ans) : ['ocean', 'air', 'road'].map((k) => ({ k, v: 0, pct: 34 }))), [ans, count]);
+  const live = useMemo(() => (count ? score(ans) : ['ocean', 'air'].map((k) => ({ k, v: 0, pct: 50 }))), [ans, count]);
   const result = done ? live : null;
   const label = (id) => questions.find((q) => q.id === id).opts.find((o) => o[0] === ans[id])?.[1];
   const q = questions[cur];

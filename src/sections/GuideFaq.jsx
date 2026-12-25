@@ -7,7 +7,7 @@ export function GuideSection() {
     <section className="container-x py-20 sm:py-28">
       <div className="mb-12 max-w-3xl">
         <Reveal><span className="eyebrow">Shipping guide</span></Reveal>
-        <MaskHeading className="display-lg mt-5" lines={['Sea, air or road?', <span key="m" className="muted-tail">Find your starting point.</span>]} />
+        <MaskHeading className="display-lg mt-5" lines={['Sea or air?', <span key="m" className="muted-tail">Find your starting point.</span>]} />
       </div>
       <Reveal><ShippingGuide /></Reveal>
     </section>

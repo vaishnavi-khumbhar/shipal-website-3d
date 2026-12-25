@@ -1,16 +1,27 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { MessageSquareText, X, Send, Sparkles, Loader2, Info, ArrowRight } from 'lucide-react';
+import { Bot, X, Send, Sparkles, Loader2, Info, ArrowRight } from 'lucide-react';
 import { api, ApiUnavailable, searchKnowledge } from '../lib/api';
 import { company } from '../data/content.js';
 import { asset, ease } from './ui';
+import { shouldNudge, markNudged, quoteUrl } from '../lib/enquiry';
 
 const greeting = {
   role: 'assistant',
-  content: "Hello! I'm the Shipal Logistics Assistant. I can explain our Ocean Freight, Air Freight, Road Transport, Customs Clearance and Warehousing services, help you choose a shipping mode, and collect your shipment details for a quote. You can write in English, हिंदी, मराठी or any language.",
+  content: "Hello! I'm the Shipal Logistics Assistant. I can explain our Ocean Freight, Air Freight and Reefer services, help you choose a shipping mode, and collect your shipment details for a quote. You can write in English, हिंदी, मराठी or any language.",
 };
-const chips = ['Sea vs air freight — which suits me?', 'How does customs clearance work?', 'I need a quote', 'Where are your offices?'];
+// Sent when a visitor starts the Shipment Enquiry Form but leaves without submitting it.
+const enquiryNudge = () => ({
+  role: 'assistant',
+  nudge: true,
+  content: "Hello!\n\nLooks like you were exploring vessel booking options with Shipal Line but couldn't complete your enquiry.\n\nNeed assistance with your cargo shipment?\nOur team is here to help you with your shipping requirements.\n\nComplete your enquiry here:",
+  url: quoteUrl(),
+  link: '/quote',
+  linkLabel: 'Complete your enquiry',
+  footer: 'Shipal Line - Your Trusted Shipping Partner.',
+});
+const chips = ['Sea vs air freight — which suits me?', 'What is reefer cargo?', 'I need a quote', 'Where are your offices?'];
 
 export default function ChatWidget() {
   const [open, setOpen] = useState(false);
@@ -26,6 +37,33 @@ export default function ChatWidget() {
     window.addEventListener('shipal:chat', h);
     return () => window.removeEventListener('shipal:chat', h);
   });
+  // Unfinished enquiry → the assistant opens with a reminder (once per visit):
+  // when the visitor leaves the quote page, moves to close the tab, or goes quiet on the form.
+  const { pathname } = useLocation();
+  const prevPath = useRef(pathname);
+  const nudge = () => {
+    if (!shouldNudge()) return;
+    markNudged();
+    setMsgs((m) => [...m, enquiryNudge()]);
+    setOpen(true);
+  };
+  useEffect(() => {
+    const left = prevPath.current === '/quote' && pathname !== '/quote';
+    prevPath.current = pathname;
+    if (left) { const t = setTimeout(nudge, 1500); return () => clearTimeout(t); }
+  }, [pathname]);
+  useEffect(() => {
+    if (pathname !== '/quote') return;
+    let idle;
+    const reset = () => { clearTimeout(idle); idle = setTimeout(nudge, 90_000); };
+    const exit = (e) => { if (!e.relatedTarget && e.clientY <= 0) nudge(); };
+    reset();
+    window.addEventListener('input', reset, true);
+    window.addEventListener('click', reset, true);
+    document.addEventListener('mouseout', exit);
+    return () => { clearTimeout(idle); window.removeEventListener('input', reset, true); window.removeEventListener('click', reset, true); document.removeEventListener('mouseout', exit); };
+  }, [pathname]);
+
   useEffect(() => { listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: 'smooth' }); }, [msgs, busy]);
   useEffect(() => { if (open) setTimeout(() => inputRef.current?.focus(), 400); }, [open]);
 
@@ -37,7 +75,7 @@ export default function ChatWidget() {
     setMsgs(next);
     setBusy(true);
     try {
-      const { reply } = await api.chat(next.filter((m) => m !== greeting).map(({ role, content }) => ({ role, content })));
+      const { reply } = await api.chat(next.filter((m) => m !== greeting && !m.nudge).map(({ role, content }) => ({ role, content })));
       setOffline(false);
       setMsgs((m) => [...m, { role: 'assistant', content: reply }]);
     } catch (e) {
@@ -65,10 +103,10 @@ export default function ChatWidget() {
         className="fixed bottom-4 right-4 z-[60] grid place-items-center rounded-full bg-brand text-white shadow-glow transition hover:scale-105 sm:bottom-6 sm:right-6"
         style={{ width: 60, height: 60 }}
       >
-        {!open && <span className="absolute right-1 top-1 size-3 rounded-full border-2 border-navy bg-brand" aria-hidden />}
+        {!open && <span className="absolute -right-1 -top-1 rounded-full bg-white px-1.5 py-0.5 text-[10px] font-bold leading-none text-navy shadow ring-1 ring-navy/10" aria-hidden>AI</span>}
         <AnimatePresence mode="wait" initial={false}>
           <motion.span key={open ? 'x' : 'c'} initial={{ rotate: -90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: 90, opacity: 0 }} transition={{ duration: 0.25 }}>
-            {open ? <X className="size-6" /> : <MessageSquareText className="size-6" />}
+            {open ? <X className="size-6" /> : <Bot className="size-7" />}
           </motion.span>
         </AnimatePresence>
       </motion.button>
@@ -103,7 +141,13 @@ export default function ChatWidget() {
                 <motion.div key={i} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, ease }} className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
                   <div className={`max-w-[86%] whitespace-pre-line rounded-2xl px-4 py-3 text-[15px] leading-relaxed ${m.role === 'user' ? 'rounded-br-md bg-brand text-white' : 'rounded-bl-md bg-white text-ink shadow-soft'}`}>
                     {m.content}
-                    {m.link && <Link to={m.link} onClick={() => setOpen(false)} className="mt-2 flex items-center gap-1 font-semibold text-brand">Open page <ArrowRight className="size-4" /></Link>}
+                    {m.nudge ? (
+                      <>
+                        <Link to={m.link} onClick={() => setOpen(false)} className="mt-2 block break-all font-semibold text-brand underline underline-offset-2">{m.url}</Link>
+                        <Link to={m.link} onClick={() => setOpen(false)} className="mt-3 flex w-fit items-center gap-2 rounded-full bg-brand px-4 py-2 text-sm font-semibold text-white shadow-glow transition hover:-translate-y-0.5">{m.linkLabel} <ArrowRight className="size-4" /></Link>
+                        <p className="mt-3 border-t border-line pt-2 text-sm font-semibold text-navy">{m.footer}</p>
+                      </>
+                    ) : m.link && <Link to={m.link} onClick={() => setOpen(false)} className="mt-2 flex items-center gap-1 font-semibold text-brand">Open page <ArrowRight className="size-4" /></Link>}
                   </div>
                 </motion.div>
               ))}

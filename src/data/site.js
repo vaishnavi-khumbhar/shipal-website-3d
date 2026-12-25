@@ -21,7 +21,7 @@ const SERVICE_PX = {
   'air-freight': [27490332, 9749472], // aircraft being loaded with cargo · cargo loading at an airport
   'road-transport': [12261472, 40226285], // semi-truck on a highway · two freight trucks on a green highway
   'customs-clearance': [9716365, 1427541], // aerial container yard · stacked containers at a port
-  warehousing: [4487383, 10834810], // warehouse team with stocked shelves · stacked cartons
+  warehousing: [10834810], // stacked cartons (second photo uses the local warehouse racks)
 }
 const REEFER_PX = 27099094 // refrigerated trucks
 
@@ -40,7 +40,6 @@ const ALT = {
   roadAlt: 'Semi-trailer trucks on a highway',
   warehouse: 'Modern logistics warehouse with stocked shelves',
   warehouseAlt: 'Organised warehouse racks and pallets',
-  dock: 'Aerial view of an industrial dock with vessels and cranes',
   team: 'Warehouse team handling boxes on organised shelves',
   shipalTeam: 'The Shipal Line India team at our office',
 }
@@ -50,8 +49,8 @@ export const IMG = {
   heroShip: P('hero'), shipNight: P('ships'), ocean: P('ocean'), oceanAerial: P('portAerial'),
   air: P('air'), airLoading: P('airAlt'), road: P('road'), roadPort: P('roadAlt'),
   customs: P('customs'), customsClose: P('containers'), warehouse: P('warehouse'), warehouseStack: P('warehouseAlt'),
-  reefer: P('containers'), craneSunset: P('portSunset'), portSunrise: P('port'), portBlue: P('dock'),
-  containersAerial: P('portAerial'), portDrone: P('dock'), portNight: P('ships'), team: P('team'), shipalTeam: { k: 'shipal-team', alt: ALT.shipalTeam },
+  reefer: P('containers'), craneSunset: P('portSunset'), portSunrise: P('port'), portBlue: P('portSunset'),
+  containersAerial: P('portAerial'), portDrone: P('portAerial'), portNight: P('ships'), team: P('containers'), shipalTeam: { k: 'shipal-team', alt: ALT.shipalTeam },
 }
 export const imageByKey = (k) => P(k)
 
@@ -96,7 +95,11 @@ export const OFFICES = C.offices.map((o) => ({
 
 /* ---------- Services ---------- */
 const ICONS = { Ship, Plane, Truck, FileCheck2, Warehouse, Snowflake }
-export const SERVICES = C.services.map((s) => ({
+// Services not offered on this site for now, and ones shown as "Coming soon".
+export const HIDDEN_SERVICES = ['road-transport', 'customs-clearance']
+const SOON = ['warehousing']
+export const SERVICES = C.services.filter((s) => !HIDDEN_SERVICES.includes(s.slug)).map((s) => ({
+  soon: SOON.includes(s.slug),
   slug: s.slug,
   legacy: s.legacy,
   title: s.name,
@@ -118,16 +121,19 @@ export const REEFER = { title: C.reefer.name, icon: Snowflake, img: { ...P('cont
 
 /* ---------- About / why / values ---------- */
 export const ABOUT = C.about
+export const STORY = C.story
+export const DIRECTOR = C.director
+export const CARGO = C.cargoSolutions
 export const VALUES = [...C.about.pillars, ...C.about.values].map((v) => ({ t: v.title, d: v.text, icon: v.icon }))
 export const WHY = C.whyChoose.items.map((w) => ({ t: w.title, d: w.text, icon: w.icon, img: P(w.media) }))
 export const WHY_HEAD = { h: C.whyChoose.heading, text: C.whyChoose.text }
 
 // "How it works" — from the Shipal site's service descriptions.
 export const PROCESS = [
-  { t: 'Share your requirement', d: 'Tell us origin, destination and cargo via our enquiry form, assistant, phone or WhatsApp.', img: P('team') },
+  { t: 'Share your requirement', d: 'Tell us origin, destination and cargo via our enquiry form, assistant, phone or WhatsApp.', img: P('containers') },
   { t: 'Pickup at origin', d: 'Personalised service begins at the point of origin — with 24/7 pickup from our own fleet.', img: P('road') },
-  { t: 'Customs & documentation', d: 'Our customs experts handle documentation and compliance to minimise delays.', img: P('customs') },
-  { t: 'Sea, air or road', d: 'Your cargo moves on the mode that best fits the shipment.', img: P('portSunset') },
+  { t: 'Customs & documentation', d: 'Our customs experts handle documentation and compliance to minimise delays.', img: { ...P('port'), px: 1427541, alt: 'Stacked shipping containers at a port terminal' } },
+  { t: 'Sea or air', d: 'Your cargo moves by sea or air, whichever best fits the shipment.', img: P('portSunset') },
   { t: 'Delivered to your door', d: 'A seamless experience from start to finish, right up to your doorstep.', img: P('warehouseAlt') },
 ]
 

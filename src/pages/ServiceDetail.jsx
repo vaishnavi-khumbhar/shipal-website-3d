@@ -40,7 +40,6 @@ export default function ServiceDetail() {
             <div aria-hidden className="absolute inset-x-0 bottom-0 h-1/2 opacity-60 [background-image:linear-gradient(to_right,rgba(60,65,131,.07)_1px,transparent_1px),linear-gradient(to_bottom,rgba(60,65,131,.07)_1px,transparent_1px)] [background-size:36px_36px] [mask-image:linear-gradient(to_top,black,transparent)]" />
             <div className="pointer-events-none relative z-10 px-5 pt-5 sm:absolute sm:left-0 sm:top-0">
               <p className="font-display text-xl font-semibold text-navy sm:text-2xl">{s.title}</p>
-              <p className="text-sm text-slate">Drag to rotate</p>
             </div>
             <div className="relative h-[260px] sm:h-[360px]">
               <Suspense fallback={null}><ServiceStage slug={s.slug} /></Suspense>

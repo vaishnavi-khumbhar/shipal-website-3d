@@ -179,7 +179,15 @@ export function PageHero({ eyebrow, title, muted, intro, text, crumbs, image, ch
   const pic = typeof image === 'string' ? imageByKey(image) : image
   const stacked = text !== undefined || crumbs !== undefined
   return (
-    <section className="relative pt-32 sm:pt-40">
+    <section className={`relative isolate pt-32 sm:pt-40 ${pic ? '' : 'overflow-hidden pb-6'}`}>
+      {/* pages without a photo get a soft branded backdrop */}
+      {!pic && (
+        <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 [mask-image:linear-gradient(to_bottom,black_55%,transparent)]">
+          <div className="absolute -right-40 -top-40 h-[560px] w-[560px] rounded-full bg-sky/15 blur-[120px]" />
+          <div className="absolute -left-40 top-40 h-[420px] w-[420px] rounded-full bg-navy/10 blur-[120px]" />
+          <div className="dotgrid absolute inset-0 [mask-image:radial-gradient(ellipse_at_top_right,black,transparent_70%)]" />
+        </div>
+      )}
       <div className="container-x">
         {label && (
           <Reveal>

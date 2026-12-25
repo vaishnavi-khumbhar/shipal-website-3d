@@ -8,7 +8,7 @@ export const company = {
   shortLegal: 'Shipal Line India Pvt Ltd',
   cin: 'U63030MH2021PTC356401',
   url: 'https://www.shipal.in',
-  email: 'import.mum@shipal.com',
+  email: 'importgroup@shipal.in',
   whatsapp: '919833858509',
   whatsappDisplay: '+91 9833858509',
   hours: [
@@ -52,6 +52,52 @@ export const about = {
     { title: 'Resilience', icon: 'Mountain', text: 'We adapt to a changing industry and overcome challenges to deliver consistent, reliable solutions.' },
   ],
   vision: 'To be an admired company and a continuously improving, integrated single-window transport and logistics provider in India.',
+};
+
+// About page — "Our story" (client copy, Dec 2026)
+export const story = {
+  lead: 'In a world where businesses are constantly reaching beyond borders, one thing makes it all possible: the movement of goods.',
+  steps: [
+    { title: 'Shipping isn’t always simple', text: 'But international shipping isn’t always simple. From finding the right shipping solutions to managing cargo across countries, businesses need a logistics partner they can rely on.' },
+    { title: 'Our journey began in 2021', text: 'That’s where Shipal began its journey in 2021. Headquartered in Mumbai, India, Shipal was founded with a simple vision: to make global shipping easier and more accessible for businesses.' },
+    { title: 'Growing across international markets', text: 'What started as a vision has grown into a leading freight forwarding company connecting businesses across international markets. Today, our business operations extend across Malaysia, Vietnam, the USA, Europe and Thailand.', markets: ['Malaysia', 'Vietnam', 'USA', 'Europe', 'Thailand'] },
+    { title: 'Air & sea freight, across borders', text: 'With air freight and sea freight solutions, we help businesses move their cargo across borders and stay connected to opportunities around the world.' },
+  ],
+  close: 'But for us, logistics is about more than just moving shipments from one destination to another. It’s about building connections, supporting business growth and making every shipping journey smoother.',
+};
+
+export const director = {
+  name: 'Parag Gurav',
+  role: 'Director, Shipal Line India Pvt Ltd',
+  heading: 'Building Connections. Moving Businesses Forward.',
+  paragraphs: [
+    'With a vision to simplify global logistics, Parag Gurav started Shipal in 2021 with a mission to make international freight forwarding easier, more accessible and reliable.',
+    'Under his leadership, Shipal has grown its business operations across multiple international markets, offering air freight and sea freight solutions to businesses worldwide.',
+    'Today, he continues to drive Shipal’s growth with a focus on building stronger global connections and creating better shipping experiences for businesses.',
+  ],
+  belief: 'Logistics should be accessible, dependable and available Anytime, Anywhere.',
+  linkedin: 'https://www.linkedin.com/in/parag-gurav8585/',
+  // Director photo: public/images/director.jpeg (if it is missing, his initials are shown).
+  photo: 'images/director.jpeg',
+};
+
+// Home page — "Complete Cargo Solutions"
+export const cargoSolutions = {
+  heading: 'Complete Cargo Solutions for Every Shipping Need',
+  intro: 'At Shipal, we understand that every shipment is different. With a strong global network and a customer-first approach, we provide reliable international freight forwarding solutions for a wide range of cargo requirements.',
+  text: 'From containerized cargo, reefer shipments and break bulk to special equipment, flat rack and ODC (Over Dimensional Cargo), we handle diverse shipping needs with care and efficiency. We also offer standard 20’ GP and 40’ HC container shipping solutions to support businesses across global markets.',
+  types: [
+    { title: 'Containerized Cargo', icon: 'Container', text: 'FCL and LCL cargo in standard containers.' },
+    { title: 'Reefer Shipments', icon: 'Snowflake', text: 'Temperature-controlled cargo kept at the right range.' },
+    { title: 'Break Bulk', icon: 'Boxes', text: 'Cargo loaded piece by piece, outside containers.' },
+    { title: 'Special Equipment', icon: 'Cog', text: 'Machinery and equipment handled with care.' },
+    { title: 'Flat Rack', icon: 'Layers', text: 'Open-sided racks for heavy and wide loads.' },
+    { title: 'ODC', icon: 'Maximize2', text: 'Over Dimensional Cargo beyond standard sizes.' },
+  ],
+  containers: [
+    { code: '20’ GP', name: 'General Purpose', text: 'Standard 20-foot dry container for general cargo.', len: 20 },
+    { code: '40’ HC', name: 'High Cube', text: '40-foot container with extra height for larger volumes.', len: 40 },
+  ],
 };
 
 export const services = [
@@ -220,12 +266,12 @@ export const careers = {
 export const offices = [
   {
     id: 'mumbai', group: 'Our Location', title: 'Corporate Office – Mumbai', city: 'Mumbai', country: 'India',
-    lines: ['209 Nirma Plaza, Makwana Road, Marol,', 'Near Marol Metro, Andheri East,', 'Mumbai – 400059'],
+    lines: ['209, Nirma Plaza, Makwana Road, Marol,', 'Near Marol Metro, Andheri East,', 'Mumbai – 400059'],
     phones: [
       { label: 'Telephone', display: '+022-44553345', tel: '+912244553345' },
       { label: 'Mobile', display: '+91 9833858509', tel: '+919833858509' },
     ],
-    map: '209 Nirma Plaza, Makwana Road, Marol, Andheri East, Mumbai 400059', coords: [72.88, 19.12], primary: true,
+    map: '209, Nirma Plaza, Makwana Road, Marol, Andheri East, Mumbai 400059', coords: [72.88, 19.12], primary: true,
   },
   {
     id: 'thailand', group: 'Overseas Branches', title: 'Overseas Branch – Thailand', city: 'Bangkok', country: 'Thailand',

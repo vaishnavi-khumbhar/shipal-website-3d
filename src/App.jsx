@@ -27,7 +27,9 @@ export default function App() {
             <Route path="/" element={<Home />} />
             <Route path="/about" element={<About />} />
             <Route path="/services" element={<Services />} />
-            <Route path="/services/custom-clearance" element={<Navigate to="/services/customs-clearance" replace />} />
+            <Route path="/services/custom-clearance" element={<Navigate to="/services" replace />} />
+            <Route path="/services/customs-clearance" element={<Navigate to="/services" replace />} />
+            <Route path="/services/road-transport" element={<Navigate to="/services" replace />} />
             <Route path="/services/:slug" element={<ServiceDetail />} />
             <Route path="/tariffs" element={<Tariffs />} />
             <Route path="/tracking" element={<Tracking />} />
@@ -37,8 +39,8 @@ export default function App() {
             {/* legacy shipal.in URLs */}
             <Route path="/ocean-freight" element={<Navigate to="/services/ocean-freight" replace />} />
             <Route path="/air-freight" element={<Navigate to="/services/air-freight" replace />} />
-            <Route path="/road-transport" element={<Navigate to="/services/road-transport" replace />} />
-            <Route path="/custom-clearance" element={<Navigate to="/services/customs-clearance" replace />} />
+            <Route path="/road-transport" element={<Navigate to="/services" replace />} />
+            <Route path="/custom-clearance" element={<Navigate to="/services" replace />} />
             <Route path="/warehousing" element={<Navigate to="/services/warehousing" replace />} />
             <Route path="/career" element={<Navigate to="/careers" replace />} />
             <Route path="/tariff" element={<Navigate to="/tariffs" replace />} />

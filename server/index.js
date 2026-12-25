@@ -68,13 +68,13 @@ app.post('/api/quote', async (req, res) => {
     : `Quote request – ${clean(b.serviceLabel, 40)} – ${clean(b.originCity, 40)} → ${clean(b.destCity, 40)}`;
   try {
     await transporter.sendMail({
-      from: process.env.MAIL_FROM, to: process.env.QUOTE_TO_EMAIL || 'import.mum@shipal.com', replyTo: clean(b.email, 200), subject,
+      from: process.env.MAIL_FROM, to: process.env.QUOTE_TO_EMAIL || 'importgroup@shipal.in', replyTo: clean(b.email, 200), subject,
       html: `<h2 style="font-family:sans-serif;color:#172B75">${subject}</h2>${b.summary ? `<p style="white-space:pre-line;background:#F2F8FC;padding:12px;border-radius:8px"><b>AI summary</b><br>${clean(b.summary, 3000)}</p>` : ''}<table style="font-family:sans-serif;border-collapse:collapse">${rows}</table>`,
     });
     // confirmation to the customer
     await transporter.sendMail({
       from: process.env.MAIL_FROM, to: clean(b.email, 200), subject: 'We received your enquiry – Shipal',
-      html: `<p style="font-family:sans-serif">Dear ${clean(b.name, 80)},</p><p style="font-family:sans-serif">Thank you for contacting Shipal. Our team will review your ${isContact ? 'message' : 'shipment details'} and get back to you. Office hours: Monday–Saturday, 9:45 AM–6:30 PM.</p><p style="font-family:sans-serif">— Team Shipal<br>import.mum@shipal.com · +022-44553345</p>`,
+      html: `<p style="font-family:sans-serif">Dear ${clean(b.name, 80)},</p><p style="font-family:sans-serif">Thank you for contacting Shipal. Our team will review your ${isContact ? 'message' : 'shipment details'} and get back to you. Office hours: Monday–Saturday, 9:45 AM–6:30 PM.</p><p style="font-family:sans-serif">— Team Shipal<br>importgroup@shipal.in · +022-44553345</p>`,
     }).catch(() => {});
     res.json({ ok: true });
   } catch (e) {
@@ -91,7 +91,7 @@ app.post('/api/career', upload.single('resume'), async (req, res) => {
   if (!transporter) return res.status(503).json({ error: 'email-not-configured' });
   try {
     await transporter.sendMail({
-      from: process.env.MAIL_FROM, to: process.env.CAREERS_TO_EMAIL || process.env.QUOTE_TO_EMAIL || 'import.mum@shipal.com', replyTo: clean(b.email, 200),
+      from: process.env.MAIL_FROM, to: process.env.CAREERS_TO_EMAIL || process.env.QUOTE_TO_EMAIL || 'importgroup@shipal.in', replyTo: clean(b.email, 200),
       subject: `Job application – ${clean(b.first, 60)} ${clean(b.last, 60)}`,
       html: `<p style="font-family:sans-serif">Name: <b>${clean(b.first, 60)} ${clean(b.last, 60)}</b><br>Email: ${clean(b.email, 200)}<br>Contact: ${clean(b.phone, 40)}</p>`,
       attachments: [{ filename: req.file.originalname.replace(/[^\w.\- ]/g, ''), content: req.file.buffer }],
@@ -116,4 +116,4 @@ const dist = path.resolve(__dirname, '../dist');
 app.use(express.static(dist, { maxAge: '7d', index: false }));
 app.get(/.*/, (_req, res) => res.sendFile(path.join(dist, 'index.html')));
 
-app.listen(PORT, () => console.log(`Shipal API on http://localhost:${PORT}  (AI: ${aiReady()}, email: ${mailReady()}, tracking: ${trackingConfigured()})`));
+app.listen(PORT, () => console.log(`Shipal API on http://localhost:${PORT}  (About: ${aiReady()}, email: ${mailReady()}, tracking: ${trackingConfigured()})`.replace('About:', 'AI:')));

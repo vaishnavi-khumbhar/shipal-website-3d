@@ -1,9 +1,10 @@
 // Shipment Enquiry Form — every field from shipal.in/quote, in a guided 4-step flow.
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Ship, Plane, Truck, FileCheck2, Warehouse, ArrowLeft, ArrowRight, Check, Loader2, Sparkles, Mail, Copy, AlertTriangle, PartyPopper } from 'lucide-react';
 import { api, ApiUnavailable } from '../lib/api';
+import { saveDraft, loadDraft, markDone } from '../lib/enquiry';
 import { company } from '../data/content.js';
 import { ease } from './ui';
 
@@ -45,12 +46,18 @@ export default function QuoteForm() {
   const pre = alias[params.get('mode')] || params.get('mode');
   const [step, setStep] = useState(0);
   const [dir, setDir] = useState(1);
-  const [d, setD] = useState({ mode: modes.some((m) => m.v === pre) ? pre : 'sea', pol: params.get('pol') || '', pod: params.get('pod') || '', cargoType: params.get('mode') === 'reefer' ? 'Non-Hazardous' : '', container: params.get('mode') === 'reefer' ? '20" RF' : '' });
+  const [d, setD] = useState(() => {
+    // Coming back to finish an enquiry: restore what was already typed (unless a new mode/route was picked).
+    const saved = !params.get('mode') && !params.get('pol') && !params.get('pod') ? loadDraft() : null;
+    const extra = Object.fromEntries(['containers', 'weight', 'commodity', 'notes'].filter((k) => params.get(k)).map((k) => [k, params.get(k)]));
+    return saved || { mode: modes.some((m) => m.v === pre) ? pre : 'sea', pol: params.get('pol') || '', pod: params.get('pod') || '', cargoType: params.get('mode') === 'reefer' ? 'Non-Hazardous' : '', container: params.get('container') || (params.get('mode') === 'reefer' ? '20" RF' : ''), ...extra };
+  });
   const [err, setErr] = useState({});
   const [status, setStatus] = useState('idle');
   const [summary, setSummary] = useState('');
   const [sumBusy, setSumBusy] = useState(false);
   const [copied, setCopied] = useState(false);
+  useEffect(() => { if (status !== 'ok') saveDraft(d); }, [d, status]);
   const set = (k) => (e) => { const v = e?.target ? (e.target.type === 'checkbox' ? e.target.checked : e.target.value) : e; setD((x) => ({ ...x, [k]: v })); setErr((x) => ({ ...x, [k]: undefined })); };
   const ctx = { d, set, err };
   const containerMode = d.mode === 'sea' || d.mode === 'road';
@@ -108,7 +115,7 @@ export default function QuoteForm() {
     e.preventDefault();
     if (!validate(3)) return;
     setStatus('sending');
-    try { await api.quote({ ...d, serviceLabel: modeLabel, summary, website: d.website || '' }); setStatus('ok'); }
+    try { await api.quote({ ...d, serviceLabel: modeLabel, summary, website: d.website || '' }); markDone(); setStatus('ok'); }
     catch (ex) { setStatus(ex instanceof ApiUnavailable ? 'unavailable' : 'error'); }
   }
   const mailto = `mailto:${company.email}?subject=${encodeURIComponent(`Shipment Enquiry – ${modeLabel} – ${d.pol || ''} to ${d.pod || ''}`)}&body=${encodeURIComponent(plain)}`;

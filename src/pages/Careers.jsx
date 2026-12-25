@@ -1,8 +1,8 @@
 import { useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { UploadCloud, FileText, Loader2, CheckCircle2, AlertTriangle, Mail, RotateCcw, Send, Rocket, Users, TrendingUp } from 'lucide-react';
+import { UploadCloud, FileText, Loader2, CheckCircle2, AlertTriangle, Mail, RotateCcw, Send, Rocket, Users, TrendingUp, FileSearch, PhoneCall, User, ArrowRight, BadgeCheck } from 'lucide-react';
 import { careers, company } from '../data/content.js';
-import { Seo, PageHero, Reveal, SectionHead, Img, breadcrumbLd, fadeUp, stagger } from '../components/ui';
+import { Seo, PageHero, Reveal, breadcrumbLd, fadeUp, stagger } from '../components/ui';
 
 const API = import.meta.env.VITE_API_BASE || '';
 const okType = /\.(pdf|doc|docx)$/i;
@@ -49,7 +49,7 @@ function CareerForm() {
   );
   if (status === 'ok') return <div className="card p-10 text-center shadow-lift"><CheckCircle2 className="mx-auto size-14 text-heading" /><h3 className="mt-5 text-2xl font-extrabold">Application received</h3><p className="mt-2 text-body">Thank you, {d.first}. Our team will review your resume and get in touch.</p></div>;
   return (
-    <form onSubmit={submit} onReset={reset} noValidate className="card space-y-5 p-6 shadow-lift sm:p-10">
+    <form id="apply-form" onSubmit={submit} onReset={reset} noValidate className="card scroll-mt-32 space-y-5 p-6 shadow-lift sm:p-10">
       <h2 className="text-3xl font-extrabold">Apply now</h2>
       <div className="grid gap-5 sm:grid-cols-2">{F('first', 'First Name', 'text', 'given-name')}{F('last', 'Last Name', 'text', 'family-name')}</div>
       <div className="grid gap-5 sm:grid-cols-2">{F('email', 'Email', 'email', 'email')}{F('phone', 'Contact Number', 'tel', 'tel')}</div>
@@ -78,27 +78,101 @@ function CareerForm() {
   );
 }
 
+// Navy "We're hiring" card with a resume illustration (left of the form).
+function HiringCard() {
+  const toForm = () => { const f = document.getElementById('apply-form'); f?.scrollIntoView({ behavior: 'smooth', block: 'start' }); setTimeout(() => document.getElementById('c-first')?.focus({ preventScroll: true }), 600); };
+  return (
+    <div className="relative isolate flex min-h-[430px] flex-col overflow-hidden rounded-[32px] bg-gradient-to-br from-[#3a3f8f] via-navy-900 to-[#0a8fd0] p-6 text-white shadow-[0_50px_100px_-45px_rgba(8,26,61,.85)] sm:p-10">
+      {/* decoration: dots + rings */}
+      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 opacity-[0.12] [background-image:radial-gradient(white_1px,transparent_1px)] [background-size:22px_22px]" />
+      <div aria-hidden className="pointer-events-none absolute -right-28 -top-28 -z-10 size-80 rounded-full border border-white/20" />
+      <div aria-hidden className="pointer-events-none absolute -bottom-40 -left-32 -z-10 size-96 rounded-full border border-dashed border-white/15" />
+      <div aria-hidden className="pointer-events-none absolute -bottom-24 right-0 -z-10 size-72 rounded-full bg-sky/30 blur-[90px]" />
+
+      <span className="inline-flex w-fit items-center gap-2 rounded-full bg-white/15 px-4 py-2 text-xs font-bold uppercase tracking-[0.2em] ring-1 ring-white/20 backdrop-blur-sm">
+        <span className="relative flex size-2.5"><span className="absolute inset-0 animate-ping rounded-full bg-emerald-300/70" /><span className="relative size-2.5 rounded-full bg-emerald-400" /></span>
+        We're hiring
+      </span>
+      <h2 className="mt-5 font-display text-5xl font-bold leading-none text-white sm:text-6xl">Apply now</h2>
+      <p className="mt-4 max-w-xs text-lg leading-snug text-white/80">Share your resume — our team reviews every application.</p>
+
+      <div className="mt-auto flex items-end justify-between gap-4 pt-10">
+        <button type="button" onClick={toForm} aria-label="Go to the application form" className="group grid size-14 shrink-0 place-items-center rounded-full bg-white text-navy shadow-xl transition hover:scale-105">
+          <ArrowRight className="size-5 transition-transform group-hover:translate-x-0.5" />
+        </button>
+        {/* resume illustration */}
+        <motion.div aria-hidden initial={{ y: 20, opacity: 0, rotate: 3 }} whileInView={{ y: 0, opacity: 1, rotate: 0 }} viewport={{ once: true }} transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+          className="w-[190px] rounded-2xl bg-white p-4 text-navy shadow-[0_30px_60px_-20px_rgba(0,0,0,.45)] sm:w-[250px]">
+          <motion.div animate={{ y: [0, -6, 0] }} transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}>
+            <div className="flex items-center gap-3">
+              <span className="grid size-10 place-items-center rounded-full bg-gradient-to-br from-navy to-sky-600 text-white"><User className="size-4" /></span>
+              <span className="flex-1 space-y-1.5"><span className="block h-2 w-4/5 rounded-full bg-navy/70" /><span className="block h-2 w-1/2 rounded-full bg-navy/15" /></span>
+            </div>
+            <div className="mt-4 space-y-2">
+              <span className="block h-1.5 w-full rounded-full bg-navy/10" /><span className="block h-1.5 w-11/12 rounded-full bg-navy/10" />
+              <span className="block h-1.5 w-full rounded-full bg-navy/10" /><span className="block h-1.5 w-3/4 rounded-full bg-navy/10" />
+            </div>
+            <div className="mt-4 flex items-center justify-between">
+              <span className="inline-flex items-center gap-1.5 rounded-md bg-sky-50 px-2 py-1 text-[11px] font-semibold text-navy"><FileText className="size-3.5" />resume.pdf</span>
+              <BadgeCheck className="size-5 text-sky-600" />
+            </div>
+          </motion.div>
+        </motion.div>
+      </div>
+    </div>
+  );
+}
+
+const PERKS = [
+  [TrendingUp, 'Build your skills', 'Learn ocean, air and reefer logistics hands-on with an experienced team.'],
+  [Rocket, 'Grow your career', 'Take on real responsibility early and grow with the business.'],
+  [Users, 'Join a dedicated team', 'Work alongside people who care about every shipment.'],
+];
+
 export default function Careers() {
   const crumbs = [{ label: 'Careers', to: '/careers' }];
   return (
     <>
       <Seo title="Careers at Shipal – Join Our Logistics Team" description="Join Shipal Line India Pvt Ltd. We invite dedicated, passionate professionals to build their careers in logistics. Apply with your resume." path="/careers" jsonLd={breadcrumbLd([{ label: 'Home', to: '/' }, ...crumbs])} />
-      <PageHero image="team" title="Join our team and build your *career*" text={careers.text} crumbs={crumbs} />
+      <PageHero title="Join our team and build your *career*" text={careers.text} crumbs={crumbs} />
+
+      {/* perks band */}
+      <section className="wrap pt-10">
+        <div className="relative overflow-hidden rounded-[32px] bg-gradient-to-br from-[#061a3d] via-navy-900 to-[#0b3a78] p-6 text-white shadow-[0_50px_100px_-50px_rgba(8,26,61,.8)] sm:p-10">
+          <div aria-hidden className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-sky/25 blur-[100px]" />
+          <div aria-hidden className="pointer-events-none absolute inset-0 opacity-[0.07] [background-image:radial-gradient(white_1px,transparent_1px)] [background-size:22px_22px]" />
+          <motion.ul initial="hidden" whileInView="show" viewport={{ once: true }} variants={stagger(0.12)} className="relative grid gap-4 md:grid-cols-3">
+            {PERKS.map(([I, t, d]) => (
+              <motion.li key={t} variants={fadeUp} className="rounded-2xl bg-white/[0.06] p-6 ring-1 ring-white/10 backdrop-blur-sm transition duration-300 hover:-translate-y-1 hover:bg-white/[0.1]">
+                <span className="grid size-12 place-items-center rounded-xl bg-gradient-to-br from-sky to-[#2f72c0] text-white shadow-[0_0_0_6px_rgba(8,168,228,.15)]"><I className="size-5" /></span>
+                <p className="mt-5 font-display text-xl font-bold text-white">{t}</p>
+                <p className="mt-1.5 text-white/70">{d}</p>
+              </motion.li>
+            ))}
+          </motion.ul>
+        </div>
+      </section>
+
       <section className="sec !pt-16">
-        <div className="wrap grid gap-10 lg:grid-cols-[1fr_1.1fr]">
-          <div>
-            <Img k="team" className="aspect-[4/3] rounded-[32px]" sizes="(min-width:1024px) 600px, 100vw" />
-            <motion.ul initial="hidden" whileInView="show" viewport={{ once: true }} variants={stagger(0.1)} className="mt-6 grid gap-3 sm:grid-cols-3">
-              {[[TrendingUp, 'Build your skills'], [Rocket, 'Grow your career'], [Users, 'Join a dedicated team']].map(([I, t]) => (
-                <motion.li key={t} variants={fadeUp} className="rounded-2xl border border-line p-4"><I className="size-5 text-heading" /><p className="mt-2 font-display font-bold text-ink">{t}</p></motion.li>
-              ))}
-            </motion.ul>
-            <Reveal className="mt-8"><SectionHead kicker="Open positions" title="No openings listed right *now*" text="We're always happy to hear from dedicated, passionate professionals. Send your resume and we'll reach out when a suitable role opens." /></Reveal>
+        <div className="wrap grid items-start gap-8 lg:grid-cols-[1fr_1.05fr] lg:gap-10">
+          <div className="lg:sticky lg:top-28">
+            <Reveal><HiringCard /></Reveal>
+            <Reveal delay={0.1}>
+              <ol className="mt-5 grid gap-3 sm:grid-cols-3">
+                {[[Send, 'You apply', 'Send your resume'], [FileSearch, 'We review', 'Every application'], [PhoneCall, 'We call you', 'When a role fits']].map(([I, t, dsc], i) => (
+                  <li key={t} className="rounded-2xl border border-line bg-white p-4 shadow-soft">
+                    <span className="flex items-center gap-2"><span className="grid size-9 place-items-center rounded-xl bg-sky-50 text-sky-600"><I className="size-4" /></span><span className="text-xs font-bold text-sky-600">0{i + 1}</span></span>
+                    <p className="mt-3 font-display font-bold text-navy">{t}</p>
+                    <p className="text-sm text-slate">{dsc}</p>
+                  </li>
+                ))}
+              </ol>
+            </Reveal>
+            <Reveal delay={0.15}><p className="mt-5 flex flex-wrap items-center gap-2 text-sm text-muted"><Mail className="size-4 text-heading" />No openings listed right now — you can also email your resume to <a href={`mailto:${company.email}`} className="font-semibold text-heading hover:underline">{company.email}</a></p></Reveal>
           </div>
           <Reveal delay={0.1}><CareerForm /></Reveal>
         </div>
       </section>
-      <section className="wrap pb-20 text-sm text-muted"><p className="flex items-center gap-2"><Mail className="size-4 text-heading" />You can also email your resume to {company.email}</p></section>
     </>
   );
 }

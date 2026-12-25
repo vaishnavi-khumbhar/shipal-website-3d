@@ -1,5 +1,4 @@
 import { lazy, Suspense } from 'react'
-import { Hand } from 'lucide-react'
 import { MaskHeading, Reveal, Img } from '../components/ui.jsx'
 import { OFFICES, IMG } from '../data/site.js'
 import { useCan3D } from '../hooks/useMedia.js'
@@ -16,7 +15,7 @@ export default function GlobalReach() {
           <MaskHeading className="display-lg mt-5 text-white" lines={['Enabling cargo', <span key="m" className="text-white/40">worldwide.</span>]} />
           <Reveal delay={0.1}>
             <p className="mt-6 max-w-md text-lg text-white/65">
-              From our corporate office in Mumbai and branches in Delhi-NCR, Chennai and Bangkok, we move goods to and from India across sea, air and road.
+              From our corporate office in Mumbai and branches in Delhi-NCR, Chennai and Bangkok, we move goods to and from India by sea and air.
             </p>
           </Reveal>
           <ul className="mt-10 divide-y divide-white/10 border-y border-white/10">
@@ -42,11 +41,6 @@ export default function GlobalReach() {
               <Img image={IMG.portNight} className="h-full rounded-full" />
             )}
           </div>
-          {can3D && (
-            <p className="mt-2 flex items-center justify-center gap-2 text-xs text-white/45">
-              <Hand size={14} /> Drag to rotate · Arcs show illustrative trade lanes from Mumbai
-            </p>
-          )}
         </div>
       </div>
     </section>

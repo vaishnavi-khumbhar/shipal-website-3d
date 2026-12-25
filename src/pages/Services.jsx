@@ -73,7 +73,7 @@ export default function Services() {
       </section>
 
       <GuideSection />
-      <CtaBand image={IMG.portBlue} />
+      <CtaBand image={IMG.craneSunset} />
     </>
   )
 }

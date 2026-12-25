@@ -100,22 +100,32 @@ export default function Hero3D() {
         <div aria-hidden className="pointer-events-none absolute -left-40 top-1/3 h-[520px] w-[520px] rounded-full bg-sky/20 blur-[120px]" />
 
         {/* Chapter 1 */}
-        <div className="hc-1 absolute inset-x-0 top-0 flex h-full items-start pb-10 pt-32 sm:items-center sm:pt-40 lg:pt-44">
+        <div className="hc-1 absolute inset-0 flex items-start pb-8 pt-[7.5rem] sm:items-center sm:pb-[clamp(1rem,4vh,3rem)] sm:pt-[clamp(7rem,17vh,9.5rem)]">
           <div className="container-x">
-            <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-1.5 text-[14px] font-medium uppercase tracking-[0.16em] text-sky ring-1 ring-white/15 backdrop-blur-md"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-sky shadow-[0_0_10px_2px_rgba(8,168,228,.8)]" />{COMPANY.tagline}</span>
-            <MaskHeading
-              as="h1"
-              immediate
-              delay={0.6}
-              className="mt-[clamp(0.75rem,2.2vh,1.5rem)] max-w-[11ch] text-[clamp(2.6rem,min(7vw,11vh),7rem)] font-semibold leading-[0.93] tracking-[-0.01em] text-white drop-shadow-[0_4px_30px_rgba(0,0,0,.25)]"
-              lines={['Your container', 'cargo is', <span key="b" className="bg-gradient-to-r from-sky to-[#7fe0ff] bg-clip-text text-transparent">in our hands.</span>]}
-            />
-            <p className="mt-[clamp(0.9rem,2.6vh,1.75rem)] max-w-lg text-[clamp(16px,2.7vh,20px)] leading-relaxed text-white/80">
-              {COMPANY.heroText}
-            </p>
-            <div className="mt-[clamp(1rem,3vh,2rem)] flex flex-wrap gap-3">
-              <Button to="/quote" variant="sky">Get a quote</Button>
-              <Button to="/services" variant="outlineLight" className="backdrop-blur-md">Explore our services</Button>
+            <div className="max-w-[720px]">
+              <h1 className="flex items-center gap-3 font-display text-[clamp(18px,min(2.2vw,3.8vh),28px)] font-bold leading-tight tracking-[0.01em] text-white [text-shadow:0_2px_14px_rgba(6,26,61,.65)]">
+                <span aria-hidden className="hidden h-[3px] w-12 shrink-0 rounded-full bg-gradient-to-r from-sky to-[#7fe0ff] sm:block" />
+                <span>Leading Freight Forwarding <span className="whitespace-nowrap">Company <span className="text-[#5fd0ff]">in India</span></span></span>
+              </h1>
+              <MaskHeading
+                as="p"
+                immediate
+                delay={0.5}
+                className="mt-[clamp(0.6rem,1.8vh,1.1rem)] text-[clamp(2.6rem,min(5.5vw,8.8vh),5.8rem)] font-bold leading-[1.02] tracking-[-0.015em] text-white drop-shadow-[0_4px_30px_rgba(0,0,0,.25)]"
+                lines={['Your container cargo', <span key="b">is <span className="bg-gradient-to-r from-sky to-[#7fe0ff] bg-clip-text text-transparent">in our hands.</span></span>]}
+              />
+              <p className="mt-[clamp(0.8rem,2.2vh,1.4rem)] max-w-[580px] text-[clamp(16px,2.7vh,20px)] font-medium leading-relaxed text-white/85 [text-shadow:0_1px_10px_rgba(6,26,61,.55)]">
+                {COMPANY.heroText}
+              </p>
+              <div className="mt-[clamp(1rem,2.8vh,1.75rem)] flex flex-wrap gap-3">
+                <Button to="/quote" variant="sky">Get a quote</Button>
+                <Button to="/services" variant="outlineLight" className="backdrop-blur-md">Explore our services</Button>
+              </div>
+              <div className="mt-[clamp(1rem,3vh,2rem)] hidden flex-wrap gap-x-6 gap-y-2 border-t border-white/15 pt-[clamp(0.8rem,2vh,1.25rem)] text-[15px] font-semibold text-white/80 sm:flex">
+                {['Sea & air freight', 'FCL · LCL · Reefer', 'Mumbai HQ · Since 2021'].map((t) => (
+                  <span key={t} className="flex items-center gap-2"><span className="h-2 w-2 rounded-full bg-sky" />{t}</span>
+                ))}
+              </div>
             </div>
           </div>
         </div>
@@ -162,7 +172,8 @@ function StaticHero() {
       <Img image={IMG.heroShip} priority className="absolute inset-0" imgClassName="opacity-80" />
       <div className="absolute inset-0 bg-gradient-to-r from-[#061a3d] via-[#061a3d]/70 to-transparent" />
       <div className="container-x relative flex h-full flex-col justify-center">
-        <MaskHeading as="h1" immediate className="max-w-[11ch] text-[clamp(2.8rem,7vw,7rem)] font-semibold leading-[0.93] tracking-[-0.01em] text-white" lines={['Your container', 'cargo is', <span key="b" className="text-sky">in our hands.</span>]} />
+        <h1 className="flex items-center gap-3 font-display text-[clamp(18px,2.2vw,28px)] font-bold text-white"><span aria-hidden className="hidden h-[3px] w-12 rounded-full bg-sky sm:block" />Leading Freight Forwarding Company <span className="text-[#5fd0ff]">in India</span></h1>
+        <MaskHeading as="p" immediate className="mt-4 max-w-[720px] text-[clamp(2.6rem,5.5vw,5.8rem)] font-bold leading-[1.02] tracking-[-0.015em] text-white" lines={['Your container cargo', <span key="b">is <span className="text-sky">in our hands.</span></span>]} />
         <p className="mt-7 max-w-md text-lg text-white/80">{COMPANY.heroText}</p>
         <div className="mt-8 flex flex-wrap gap-3"><Button to="/quote" variant="sky">Get a quote</Button><Button to="/services" variant="outlineLight">Explore our services</Button></div>
       </div>

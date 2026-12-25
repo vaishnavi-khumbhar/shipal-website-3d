@@ -80,10 +80,12 @@ function HeroContainer({ progress }) {
 }
 
 // Animated dashed shipping lanes across the water with destination beacons.
+// Placed so every destination sits in view on the right of the opening shot.
 const ROUTES = [
-  { to: [58, 0.03, -30], label: 'Jebel Ali' },
-  { to: [70, 0.03, 4], label: 'Colombo' },
-  { to: [34, 0.03, -58], label: 'Singapore' },
+  { to: [24, 0.03, -92], label: 'Bangkok', ly: 2.2 },
+  { to: [34, 0.03, -58], label: 'Singapore', ly: 2.2 },
+  { to: [62, 0.03, -78], label: 'Jebel Ali', ly: 6.5 },
+  { to: [22, 0.03, -30], label: 'Colombo', ly: 2.2 },
 ]
 function Routes() {
   const lines = useRef([])
@@ -118,8 +120,8 @@ function Routes() {
         <ringGeometry args={[0.4, 0.5, 40]} />
         <meshBasicMaterial color="#0aa6e0" transparent />
       </mesh>
-      <Html position={[r.to[0], 2.2, r.to[2]]} center distanceFactor={60} zIndexRange={[5, 0]}>
-        <span className="whitespace-nowrap rounded-full bg-white/90 px-3 py-1 text-[13px] font-medium text-navy shadow-lg">{r.label}</span>
+      <Html position={[r.to[0], r.ly ?? 2.2, r.to[2]]} center zIndexRange={[5, 0]}>
+        <span className="hidden whitespace-nowrap rounded-full bg-white/90 px-3 py-1 text-[13px] font-medium text-navy shadow-lg sm:inline-block">{r.label}</span>
       </Html>
     </group>
   ))

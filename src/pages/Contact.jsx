@@ -114,7 +114,7 @@ function OfficeNetwork({ sel, setSel }) {
 }
 
 function OfficeCard({ o, on, onClick, i }) {
-  const dir = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(o.map)}`;
+  const dir = o.map ? `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(o.map)}` : null;
   return (
     <motion.div initial={{ opacity: 0, x: -24 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ delay: 0.1 * i, duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
       onClick={onClick} role="button" tabIndex={0} onKeyDown={(e) => e.key === 'Enter' && onClick()} aria-pressed={on}
@@ -133,7 +133,7 @@ function OfficeCard({ o, on, onClick, i }) {
                 <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.35 }} className="overflow-hidden">
                   <div className="flex flex-wrap gap-2 pt-4">
                     {o.phones.map((p) => <a key={p.tel} href={`tel:${p.tel}`} onClick={(e) => e.stopPropagation()} className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-sm font-semibold text-white ring-1 ring-white/15 transition hover:bg-sky"><Phone className="size-3.5" />{p.display}</a>)}
-                    <a href={dir} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()} className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-sm font-semibold text-navy transition hover:bg-sky hover:text-white"><Navigation className="size-3.5" />Directions</a>
+                    {dir && <a href={dir} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()} className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-sm font-semibold text-navy transition hover:bg-sky hover:text-white"><Navigation className="size-3.5" />Directions</a>}
                   </div>
                 </motion.div>
               )}
@@ -150,9 +150,12 @@ export default function Contact() {
   const [sel, setSel] = useState(offices[0].id);
   const [view, setView] = useState('network');
   const office = offices.find((o) => o.id === sel);
-  const mapSrc = `https://www.google.com/maps?q=${encodeURIComponent(office.map)}&output=embed`;
-  const mapLink = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(office.map)}`;
   const hq = offices[0];
+  // Google Maps is shown only for the Mumbai corporate office.
+  const mapSrc = `https://www.google.com/maps?q=${encodeURIComponent(hq.map)}&output=embed`;
+  const mapLink = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(hq.map)}`;
+  const shown = view === 'map' ? hq : office;
+  const pick = (o) => { setSel(o.id); if (!o.map) setView('network'); };
   const countries = new Set(offices.map((o) => o.country)).size;
 
   return (
@@ -202,12 +205,12 @@ export default function Contact() {
 
             <div className="relative mt-10 grid gap-6 lg:grid-cols-[0.9fr_1.1fr]">
               <div className="space-y-3">
-                {offices.map((o, i) => <OfficeCard key={o.id} o={o} i={i} on={sel === o.id} onClick={() => setSel(o.id)} />)}
+                {offices.map((o, i) => <OfficeCard key={o.id} o={o} i={i} on={sel === o.id} onClick={() => pick(o)} />)}
               </div>
               <div className="relative order-first flex min-h-[380px] flex-col overflow-hidden rounded-[28px] bg-[#071a40] ring-1 ring-white/10 sm:min-h-[460px] lg:order-none lg:min-h-0">
                 <div className="absolute right-3 top-3 z-10 flex gap-1 rounded-full bg-white/10 p-1 ring-1 ring-white/15 backdrop-blur">
                   {[['network', 'Network'], ['map', 'Google Map']].map(([v, l]) => (
-                    <button key={v} type="button" onClick={() => setView(v)} className={`relative rounded-full px-4 py-1.5 text-sm font-semibold transition ${view === v ? 'text-navy' : 'text-white/80 hover:text-white'}`}>
+                    <button key={v} type="button" onClick={() => { setView(v); if (v === 'map') setSel(hq.id); }} className={`relative rounded-full px-4 py-1.5 text-sm font-semibold transition ${view === v ? 'text-navy' : 'text-white/80 hover:text-white'}`}>
                       {view === v && <motion.span layoutId="ofc-view" className="absolute inset-0 rounded-full bg-white" transition={{ type: 'spring', stiffness: 400, damping: 34 }} />}
                       <span className="relative">{l}</span>
                     </button>
@@ -220,16 +223,16 @@ export default function Contact() {
                         <OfficeNetwork sel={sel} setSel={setSel} />
                       </motion.div>
                     ) : (
-                      <motion.iframe key={`map-${office.id}`} title={`Map – ${office.title}`} src={mapSrc} loading="lazy" referrerPolicy="no-referrer-when-downgrade" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.5, ease }} className="absolute inset-0 h-full w-full border-0" />
+                      <motion.iframe key="map-hq" title={`Map – ${hq.title}`} src={mapSrc} loading="lazy" referrerPolicy="no-referrer-when-downgrade" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.5, ease }} className="absolute inset-0 h-full w-full border-0" />
                     )}
                   </AnimatePresence>
                 </div>
                 <div className="relative flex flex-wrap items-center justify-between gap-3 border-t border-white/10 bg-white/[0.04] px-5 py-4">
                   <div className="min-w-0">
-                    <p className="text-xs uppercase tracking-wider text-sky">{BADGE[office.group]}</p>
-                    <p className="truncate font-display text-lg font-bold text-white">{office.title}</p>
+                    <p className="text-xs uppercase tracking-wider text-sky">{BADGE[shown.group]}</p>
+                    <p className="truncate font-display text-lg font-bold text-white">{shown.title}</p>
                   </div>
-                  <a href={mapLink} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 items-center gap-2 rounded-full bg-white px-4 text-sm font-semibold text-navy transition hover:bg-sky hover:text-white"><ExternalLink className="size-4" />Open in Google Maps</a>
+                  {shown.map && <a href={mapLink} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 items-center gap-2 rounded-full bg-white px-4 text-sm font-semibold text-navy transition hover:bg-sky hover:text-white"><ExternalLink className="size-4" />Open in Google Maps</a>}
                 </div>
               </div>
             </div>

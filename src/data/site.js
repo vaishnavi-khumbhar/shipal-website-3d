@@ -89,8 +89,9 @@ export const OFFICES = C.offices.map((o) => ({
   phones: o.phones.map((p) => [p.display, p.tel, p.label]),
   lat: o.coords[1],
   lon: o.coords[0],
-  map: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(o.map)}`,
-  mapEmbed: `https://www.google.com/maps?q=${encodeURIComponent(o.map)}&output=embed`,
+  // Only offices with a `map` address get Google Maps links (currently Mumbai only).
+  map: o.map ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(o.map)}` : null,
+  mapEmbed: o.map ? `https://www.google.com/maps?q=${encodeURIComponent(o.map)}&output=embed` : null,
 }))
 
 /* ---------- Services ---------- */

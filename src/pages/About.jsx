@@ -370,7 +370,7 @@ export default function About() {
                 <p className="text-sm font-medium text-sky-600">{o.label}</p>
                 <p className="mt-1 font-display text-2xl font-semibold text-navy">{o.city}</p>
                 <p className="mt-3 text-sm text-slate">{o.address}</p>
-                <a href={o.map} target="_blank" rel="noopener noreferrer" className="mt-3 inline-block text-sm font-medium text-sky-600">Open in Google Maps →</a>
+                {o.map && <a href={o.map} target="_blank" rel="noopener noreferrer" className="mt-3 inline-block text-sm font-medium text-sky-600">Open in Google Maps →</a>}
               </Reveal>
             ))}
           </div>

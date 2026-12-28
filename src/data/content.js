@@ -276,7 +276,7 @@ export const offices = [
   {
     id: 'thailand', group: 'Overseas Branches', title: 'Overseas Branch – Thailand', city: 'Bangkok', country: 'Thailand',
     lines: ['559 Harn Building, Room No. 216, 2nd Floor,', 'Soi Soonvijai 4, Rama 9 Rd, Bankapi,', 'Huaykwang, Bangkok 10310, Thailand.'],
-    phones: [], map: '559 Harn Building, Soi Soonvijai 4, Rama 9 Road, Bangkok 10310', coords: [100.58, 13.75],
+    phones: [], coords: [100.58, 13.75],
   },
   {
     id: 'delhi', group: 'Branches', title: 'Delhi-NCR', city: 'Noida', country: 'India',
@@ -286,7 +286,7 @@ export const offices = [
       { label: 'Mobile', display: '+91 7053348212', tel: '+917053348212' },
       { label: 'Telephone', display: '+120 4148720', tel: '+911204148720' },
     ],
-    map: 'A-60, Sector 2, Noida 201301, Uttar Pradesh', coords: [77.32, 28.58],
+    coords: [77.32, 28.58],
   },
   {
     id: 'chennai', group: 'Branches', title: 'Chennai', city: 'Chennai', country: 'India',
@@ -295,7 +295,7 @@ export const offices = [
       { label: 'Telephone', display: '+91 9443727248', tel: '+919443727248' },
       { label: 'Telephone', display: '+9384197139', tel: '+919384197139' },
     ],
-    map: 'PS Sivasamy Salai, Mylapore, Chennai 600004', coords: [80.27, 13.03],
+    coords: [80.27, 13.03],
   },
 ];
 

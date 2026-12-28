@@ -180,18 +180,18 @@ export default function Footer() {
             <motion.div variants={item} className="col-span-2 lg:col-span-1">
               <ColHead>Our offices</ColHead>
               <ul className="mt-5 grid gap-3 sm:grid-cols-2">
-                {OFFICES.map((o) => (
+                {OFFICES.map((o) => { const OfficeTag = o.map ? 'a' : 'div'; return (
                   <li key={o.key}>
-                    <a href={o.map} target="_blank" rel="noopener noreferrer" className="group block h-full rounded-2xl bg-white/[0.05] p-4 text-left text-sm leading-relaxed ring-1 ring-white/10 transition duration-500 hover:-translate-y-1 hover:bg-white/[0.1] hover:ring-sky/50">
+                    <OfficeTag {...(o.map ? { href: o.map, target: '_blank', rel: 'noopener noreferrer' } : {})} className={`group block h-full rounded-2xl bg-white/[0.05] p-4 text-left text-sm leading-relaxed ring-1 ring-white/10 transition duration-500 hover:-translate-y-1 hover:bg-white/[0.1] hover:ring-sky/50`}>
                       <p className="flex items-center gap-2 font-semibold text-white">
                         <span className="relative grid size-7 place-items-center rounded-full bg-sky/20 text-sky"><span className="absolute inset-0 animate-ping rounded-full bg-sky/20" /><MapPin className="relative size-3.5" /></span>
                         {o.city}<span className="ml-auto rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-sky">{o.label.replace(' office', '').replace(' branch', '')}</span>
                       </p>
                       <p className="mt-2 text-white/60">{o.address}</p>
                       {o.phones[0] && <p className="mt-2 inline-flex items-center gap-1.5 font-medium text-white/85"><Phone className="size-3 text-sky" />{o.phones[0][0]}</p>}
-                    </a>
+                    </OfficeTag>
                   </li>
-                ))}
+                )})}
               </ul>
             </motion.div>
           </motion.div>

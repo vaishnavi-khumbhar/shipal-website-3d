@@ -15,7 +15,8 @@
     "build:pages": "VITE_ROUTER=hash VITE_BASE=./ vite build --outDir dist-pages"
   },
   "dependencies": {
-    "@fontsource-variable/roboto-condensed": "^5.3.1",
+    "@fontsource-variable/dm-sans": "^6.0.0",
+    "@fontsource-variable/outfit": "^6.0.0",
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
     "cors": "^2.8.6",

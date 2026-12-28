@@ -10,17 +10,23 @@
   --color-sky-50: #eaf7fc;
   --color-mist: #eef6fb;
   --color-ink: #20243a;
-  --color-slate: #5b6178;
-  --font-display: "Roboto Condensed Variable", "Roboto Condensed", "Arial Narrow", system-ui, sans-serif;
-  --font-sans: "Roboto Condensed Variable", "Roboto Condensed", "Arial Narrow", system-ui, sans-serif;
+  --color-slate: #4a5068;
+  --font-display: "Outfit Variable", "Outfit", system-ui, sans-serif;
+  --font-sans: "DM Sans Variable", "DM Sans", system-ui, sans-serif;
+  /* Larger, easier-to-read text sizes across the whole site */
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
+  --text-base: 1.0625rem;
+  --text-lg: 1.1875rem;
+  --text-xl: 1.3125rem;
   --ease-premium: cubic-bezier(0.22, 1, 0.36, 1);
   /* tokens shared with the enquiry / tracking / careers / chat components */
   --color-brand: #3c4183;
   --color-brand-deep: #2a2f6e;
   --color-indigo: #3c4183;
   --color-heading: #3c4183;
-  --color-body: #4f566b;
-  --color-muted: #6b7286;
+  --color-body: #434a5e;
+  --color-muted: #5c6378;
   --color-line: #e5e9f0;
   --color-soft: #f5f8fb;
   --shadow-soft: 0 1px 2px rgb(30 35 88 / .04), 0 10px 30px -12px rgb(30 35 88 / .12);
@@ -32,7 +38,7 @@
   html { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
   html.lenis, html.lenis body { height: auto; }
   .lenis.lenis-smooth { scroll-behavior: auto !important; }
-  body { @apply bg-white text-ink font-sans; overflow-x: clip; }
+  body { @apply bg-white text-ink font-sans; overflow-x: clip; font-weight: 450; font-size: 1.0625rem; }
   h1, h2, h3, h4 { @apply font-display text-navy; letter-spacing: -0.005em; }
   ::selection { background: var(--color-sky); color: white; }
   :focus-visible { outline: 2px solid var(--color-sky); outline-offset: 3px; border-radius: 6px; }

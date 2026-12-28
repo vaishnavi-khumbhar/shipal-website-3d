@@ -2,7 +2,8 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, HashRouter } from 'react-router-dom'
 import App from './App.jsx'
-import '@fontsource-variable/roboto-condensed' // self-hosted, same font as shipal.in
+import '@fontsource-variable/outfit' // headings
+import '@fontsource-variable/dm-sans' // body text
 import './styles/index.css'
 
 const Router = import.meta.env.VITE_ROUTER === 'hash' ? HashRouter : BrowserRouter

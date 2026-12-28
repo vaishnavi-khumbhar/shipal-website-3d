@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Mail, Phone, Clock, MapPin, ExternalLink, Loader2, Send, CheckCircle2, AlertTriangle, Navigation } from 'lucide-react';
 import { company, offices } from '../data/content.js';
+import { LAND } from '../data/officeMapLand.js';
 import { api, ApiUnavailable } from '../lib/api';
 import { Seo, Tilt, PageHero, Reveal, SectionHead, breadcrumbLd, SITE, fadeUp, stagger, ease } from '../components/ui';
 import { WhatsAppIcon } from '../components/Social';
@@ -53,62 +54,152 @@ function ContactForm() {
   );
 }
 
-// Simple map projection for the office network graphic (lon/lat → SVG box 800×520).
-const PX = ([lon, lat]) => [60 + ((lon - 70) / 33) * 640, 50 + ((31 - lat) / 21) * 420];
+// Map projection for the office map (lon/lat → SVG box 800×520). Matches the coastline in officeMapLand.js.
+const PX = ([lon, lat]) => [20 + (lon - 66) * 19, 10 + (32 - lat) * 18.18];
 // Where each office label sits next to its pin.
-const LABEL = { mumbai: 'below', delhi: 'right', chennai: 'right', thailand: 'left' };
+const LABEL = { mumbai: 'below', delhi: 'right', chennai: 'right', thailand: 'above' };
 const BADGE = { 'Our Location': 'Head office', 'Overseas Branches': 'Overseas', Branches: 'Branch' };
+
+// Shipping lanes drawn on the map (all start or end at a Shipal office).
+const LANES = [
+  { id: 'sea-chennai', kind: 'sea', to: 'chennai', d: 'M151,246 C128,300 150,404 206,452 S292,514 342,470 S320,392 289,362', dur: 14 },
+  { id: 'sea-west', kind: 'sea', d: 'M151,244 C110,252 60,238 -30,222', dur: 11, note: 'To Middle East & Europe', nx: 24, ny: 206 },
+  { id: 'sea-east', kind: 'sea', d: 'M289,362 C380,420 540,468 640,522', dur: 13, note: 'To Singapore & Far East', nx: 410, ny: 500 },
+  { id: 'air-delhi', kind: 'air', to: 'delhi', d: 'M151,244 Q140,140 236,72', dur: 6 },
+  { id: 'air-bkk', kind: 'air', to: 'thailand', d: 'M151,244 Q400,120 651,349', dur: 9 },
+];
+
+const SHIP = 'M-11,-4 L6,-4 L12,0 L6,4 L-11,4 Z';
+const PLANE = 'M11,0 L-1,-1.7 L-5,-8.5 L-7.5,-8.5 L-4.5,-1.7 L-8.5,-1.5 L-10.5,-4.5 L-12,-4.5 L-11,0 L-12,4.5 L-10.5,4.5 L-8.5,1.5 L-4.5,1.7 L-7.5,8.5 L-5,8.5 L-1,1.7 Z';
+
+function Mover({ lane, delay }) {
+  const sea = lane.kind === 'sea';
+  return (
+    <g>
+      <animateMotion dur={`${lane.dur}s`} begin={`${delay}s`} repeatCount="indefinite" rotate="auto" path={lane.d} />
+      {sea ? (
+        <>
+          <path d="M-11,0 L-26,-5 M-11,0 L-26,5" stroke="rgba(255,255,255,.35)" strokeWidth="1.2" fill="none" />
+          <path d={SHIP} fill="#fff" />
+          <rect x="-8" y="-2.4" width="4" height="4.8" rx=".6" fill="#08a8e4" />
+          <rect x="-3" y="-2.4" width="4" height="4.8" rx=".6" fill="#3c4183" />
+          <rect x="2" y="-2.4" width="2.6" height="4.8" rx=".6" fill="#08a8e4" />
+        </>
+      ) : (
+        <path d={PLANE} fill="#fff" stroke="#08a8e4" strokeWidth=".6" />
+      )}
+    </g>
+  );
+}
+
+function Compass({ x, y }) {
+  return (
+    <g transform={`translate(${x},${y})`} opacity=".8">
+      <circle r="30" fill="rgba(7,26,64,.6)" stroke="rgba(255,255,255,.2)" />
+      <circle r="22" fill="none" stroke="rgba(255,255,255,.12)" strokeDasharray="2 4" />
+      <g>
+        <animateTransform attributeName="transform" type="rotate" values="-6;6;-6" dur="8s" repeatCount="indefinite" />
+        <path d="M0,-24 L5,0 L0,24 L-5,0 Z" fill="rgba(255,255,255,.25)" />
+        <path d="M0,-24 L5,0 L-5,0 Z" fill="#5fd0ff" />
+        <path d="M-24,0 L0,-4 L24,0 L0,4 Z" fill="rgba(255,255,255,.18)" />
+      </g>
+      <text y="-34" textAnchor="middle" fontSize="11" fontWeight="700" fill="#5fd0ff">N</text>
+    </g>
+  );
+}
 
 function OfficeNetwork({ sel, setSel }) {
   const hq = offices.find((o) => o.primary) || offices[0];
   const [hx, hy] = PX(hq.coords);
+  const lats = [10, 15, 20, 25, 30], lons = [70, 75, 80, 85, 90, 95, 100, 105];
   return (
-    <svg viewBox="0 0 800 520" className="h-full w-full" role="img" aria-label="Map of Shipal offices in India and Thailand">
+    <svg viewBox="0 0 800 520" className="h-full w-full" style={{ overflow: 'visible' }} role="img" aria-label="Map of Shipal offices and shipping lanes across India and Thailand">
       <defs>
-        <pattern id="ofc-dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.3" fill="rgba(255,255,255,.14)" /></pattern>
-        <radialGradient id="ofc-glow"><stop offset="0" stopColor="#08a8e4" stopOpacity=".55" /><stop offset="1" stopColor="#08a8e4" stopOpacity="0" /></radialGradient>
-        <linearGradient id="ofc-line" x1="0" x2="1"><stop offset="0" stopColor="#5fd0ff" /><stop offset="1" stopColor="#ffffff" /></linearGradient>
+        <pattern id="ofc-waves" width="46" height="22" patternUnits="userSpaceOnUse">
+          <path d="M0,11 q5.75,-5 11.5,0 t11.5,0 t11.5,0 t11.5,0" fill="none" stroke="rgba(95,208,255,.08)" strokeWidth="1.2" />
+          <animateTransform attributeName="patternTransform" type="translate" from="0 0" to="46 0" dur="6s" repeatCount="indefinite" />
+        </pattern>
+        <pattern id="ofc-land-dots" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="3.5" cy="3.5" r="1.25" fill="rgba(140,200,255,.42)" /></pattern>
+        <radialGradient id="ofc-glow"><stop offset="0" stopColor="#08a8e4" stopOpacity=".5" /><stop offset="1" stopColor="#08a8e4" stopOpacity="0" /></radialGradient>
+        <linearGradient id="ofc-sweep" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#5fd0ff" stopOpacity="0" /><stop offset="1" stopColor="#5fd0ff" stopOpacity=".35" /></linearGradient>
+        <linearGradient id="ofc-sea" x1="0" x2="1"><stop offset="0" stopColor="#5fd0ff" /><stop offset="1" stopColor="#ffffff" /></linearGradient>
+        <clipPath id="ofc-land"><path d={LAND} /></clipPath>
       </defs>
-      <rect width="800" height="520" fill="url(#ofc-dots)" />
-      <circle cx={hx} cy={hy} r="190" fill="url(#ofc-glow)" />
-      {[60, 110, 160].map((r, i) => (
+
+      {/* ocean */}
+      <rect x="-400" y="-400" width="1600" height="1320" fill="#061838" />
+      <rect x="-400" y="-400" width="1600" height="1320" fill="url(#ofc-waves)" />
+      {/* nautical grid */}
+      <g stroke="rgba(255,255,255,.06)" strokeWidth="1">
+        {lats.map((l) => { const y = PX([66, l])[1]; return <line key={`la${l}`} x1="-400" x2="1200" y1={y} y2={y} />; })}
+        {lons.map((l) => { const x = PX([l, 0])[0]; return <line key={`lo${l}`} y1="-400" y2="920" x1={x} x2={x} />; })}
+      </g>
+      <g fontSize="10" fill="rgba(255,255,255,.35)" fontWeight="600">
+        {lats.map((l) => <text key={`tl${l}`} x="786" y={PX([66, l])[1] - 4} textAnchor="end">{l}°N</text>)}
+        {lons.map((l) => <text key={`tn${l}`} x={PX([l, 0])[0] + 4} y="512">{l}°E</text>)}
+      </g>
+
+      {/* land: dotted, with a soft coastline */}
+      <path d={LAND} fill="#0d2552" />
+      <rect x="-400" y="-400" width="1600" height="1320" fill="url(#ofc-land-dots)" clipPath="url(#ofc-land)" />
+      <path d={LAND} fill="none" stroke="rgba(95,208,255,.28)" strokeWidth="1" />
+
+      {/* head-office glow and radar sweep */}
+      <circle cx={hx} cy={hy} r="170" fill="url(#ofc-glow)" />
+      {[55, 100, 145].map((r, i) => (
         <circle key={r} cx={hx} cy={hy} r={r} fill="none" stroke="rgba(255,255,255,.12)" strokeDasharray="3 7">
           <animateTransform attributeName="transform" type="rotate" from={`0 ${hx} ${hy}`} to={`${i % 2 ? -360 : 360} ${hx} ${hy}`} dur={`${40 + i * 15}s`} repeatCount="indefinite" />
         </circle>
       ))}
-      {/* routes from the head office */}
-      {offices.filter((o) => o.id !== hq.id).map((o, i) => {
-        const [x, y] = PX(o.coords);
-        const mx = (hx + x) / 2, my = Math.min(hy, y) - 60 - Math.abs(x - hx) * 0.12;
-        const d = `M${hx},${hy} Q${mx},${my} ${x},${y}`;
+      <path d={`M${hx},${hy} L${hx + 145},${hy} A145,145 0 0,0 ${hx + 145 * Math.cos(-0.6)},${hy + 145 * Math.sin(-0.6)} Z`} fill="url(#ofc-sweep)">
+        <animateTransform attributeName="transform" type="rotate" from={`0 ${hx} ${hy}`} to={`360 ${hx} ${hy}`} dur="7s" repeatCount="indefinite" />
+      </path>
+
+      {/* shipping lanes + moving ships and planes */}
+      {LANES.map((l, i) => {
+        const on = l.to && sel === l.to;
+        const sea = l.kind === 'sea';
         return (
-          <g key={o.id}>
-            <motion.path d={d} fill="none" stroke="url(#ofc-line)" strokeWidth={sel === o.id ? 2.6 : 1.6} strokeOpacity={sel === o.id ? 1 : 0.55} strokeDasharray="6 7"
-              initial={{ pathLength: 0 }} whileInView={{ pathLength: 1 }} viewport={{ once: true }} transition={{ duration: 1.6, delay: 0.3 + i * 0.25, ease: [0.22, 1, 0.36, 1] }} />
-            <circle r="4" fill="#fff"><animateMotion dur={`${3 + i}s`} repeatCount="indefinite" path={d} /></circle>
+          <g key={l.id}>
+            <motion.path d={l.d} fill="none" stroke={sea ? 'url(#ofc-sea)' : '#ffffff'} strokeWidth={on ? 2.8 : sea ? 1.8 : 1.4}
+              strokeOpacity={on ? 1 : sea ? 0.6 : 0.45} strokeDasharray={sea ? '7 6' : '2 6'} strokeLinecap="round"
+              initial={{ pathLength: 0 }} whileInView={{ pathLength: 1 }} viewport={{ once: true }} transition={{ duration: 1.6, delay: 0.3 + i * 0.2, ease: [0.22, 1, 0.36, 1] }} />
+            <Mover lane={l} delay={-i * 1.7} />
+            {l.note && <text x={l.nx} y={l.ny} fontSize="11" fontWeight="600" fill="rgba(255,255,255,.55)" letterSpacing=".04em">{l.note} →</text>}
           </g>
         );
       })}
-      {/* pins */}
+
+      {/* office pins */}
       {offices.map((o) => {
         const [x, y] = PX(o.coords);
         const on = sel === o.id;
         const pos = LABEL[o.id] || (x < 560 ? 'right' : 'left');
         const W = 178, H = 52;
         const lx = pos === 'right' ? x + 18 : pos === 'left' ? x - 18 - W : x - W / 2;
-        const ly = pos === 'below' ? y + 20 : y - H / 2;
+        const ly = pos === 'below' ? y + 20 : pos === 'above' ? y - 20 - H : y - H / 2;
         return (
           <g key={o.id} onClick={() => setSel(o.id)} className="cursor-pointer" role="button" aria-label={o.title}>
             <circle cx={x} cy={y} r="10" fill="#08a8e4" opacity=".35"><animate attributeName="r" values="9;30;9" dur="2.6s" repeatCount="indefinite" /><animate attributeName="opacity" values=".55;0;.55" dur="2.6s" repeatCount="indefinite" /></circle>
             <circle cx={x} cy={y} r={on ? 12 : 8} fill={on ? '#fff' : '#08a8e4'} stroke="#fff" strokeWidth="3" style={{ transition: 'all .3s' }} />
             <g transform={`translate(${lx},${ly})`}>
-              <rect width={W} height={H} rx="14" fill={on ? '#fff' : 'rgba(10,29,71,.85)'} stroke={on ? '#fff' : 'rgba(255,255,255,.25)'} style={{ transition: 'all .3s' }} />
+              <rect width={W} height={H} rx="14" fill={on ? '#fff' : 'rgba(10,29,71,.9)'} stroke={on ? '#fff' : 'rgba(255,255,255,.25)'} style={{ transition: 'all .3s' }} />
               <text x="16" y="22" fontSize="16" fontWeight="700" fill={on ? '#1e2358' : '#fff'}>{o.city === 'Noida' ? 'Delhi-NCR' : o.city}</text>
               <text x="16" y="40" fontSize="12.5" fill={on ? '#0a8fd0' : 'rgba(255,255,255,.7)'}>{BADGE[o.group]} · {o.country}</text>
             </g>
           </g>
         );
       })}
+
+      {/* legend + compass */}
+      <g transform="translate(18,18)">
+        <rect width="196" height="34" rx="17" fill="rgba(7,26,64,.85)" stroke="rgba(255,255,255,.18)" />
+        <g transform="translate(26,17)"><path d={SHIP} transform="scale(.8)" fill="#fff" /></g>
+        <text x="42" y="21.5" fontSize="12" fontWeight="600" fill="#fff">Sea route</text>
+        <g transform="translate(122,17)"><path d={PLANE} transform="scale(.75)" fill="#fff" /></g>
+        <text x="136" y="21.5" fontSize="12" fontWeight="600" fill="#fff">Air route</text>
+      </g>
+      <Compass x={62} y={440} />
     </svg>
   );
 }
@@ -125,9 +216,9 @@ function OfficeCard({ o, on, onClick, i }) {
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
               <h3 className="font-display text-lg font-bold text-white">{o.title}</h3>
-              <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider ${o.primary ? 'bg-sky text-white' : 'bg-white/10 text-sky'}`}>{BADGE[o.group]}</span>
+              <span className={`rounded-full px-2.5 py-0.5 text-[12px] font-bold uppercase tracking-wider ${o.primary ? 'bg-sky text-white' : 'bg-white/10 text-sky'}`}>{BADGE[o.group]}</span>
             </div>
-            <p className="mt-1.5 text-[15px] leading-relaxed text-white/70">{o.lines.join(' ')}</p>
+            <p className="mt-1.5 text-[16px] leading-relaxed text-white/70">{o.lines.join(' ')}</p>
             <AnimatePresence initial={false}>
               {on && (
                 <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.35 }} className="overflow-hidden">

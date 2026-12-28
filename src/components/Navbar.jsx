@@ -59,7 +59,7 @@ export default function Navbar() {
                       <s.icon size={19} />
                     </span>
                     <span>
-                      <span className="flex items-center gap-2 font-display font-semibold text-navy">{s.title}{s.soon && <span className="rounded-full bg-sky/15 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-sky-600">Coming soon</span>}</span>
+                      <span className="flex items-center gap-2 font-display font-semibold text-navy">{s.title}{s.soon && <span className="rounded-full bg-sky/15 px-2 py-0.5 text-[12px] font-semibold uppercase tracking-wider text-sky-600">Coming soon</span>}</span>
                       <span className="line-clamp-1 text-sm text-slate">{s.short}</span>
                     </span>
                   </Link>
@@ -90,7 +90,7 @@ export default function Navbar() {
           {/* ----- mobile / tablet: call · logo · menu ----- */}
           <div className="grid grid-cols-[1fr_auto_1fr] items-center px-2 py-2 sm:px-3 lg:hidden">
             <a href={`tel:${COMPANY.phoneHref}`} aria-label={`Call ${COMPANY.phone}`} className="grid h-11 w-11 place-items-center rounded-full bg-sky-50 text-navy"><Phone size={18} /></a>
-            <Link to="/" aria-label="Shipal home"><img src={logo} alt="Shipal" width="140" height="38" className="h-7 w-auto sm:h-8" /></Link>
+            <Link to="/" aria-label="Shipal home"><img src={logo} alt="Shipal" width="140" height="38" className="h-8 w-auto sm:h-9" /></Link>
             <div className="flex items-center justify-end gap-2">
               <Link to="/quote" className="hidden items-center gap-2 rounded-full bg-gradient-to-r from-navy to-sky-600 px-4 py-2.5 text-sm font-medium text-white sm:inline-flex">Get a quote<ArrowUpRight size={16} /></Link>
               <button type="button" onClick={() => setOpen(true)} className="grid h-11 w-11 place-items-center rounded-full bg-navy text-white" aria-label="Open menu" aria-expanded={open}><Menu size={20} /></button>
@@ -104,13 +104,13 @@ export default function Navbar() {
                 <motion.div key="full" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}>
                   {/* row 1: contact · centred logo · social + quote */}
                   <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-6 px-6 pt-2">
-                    <div className="flex items-center gap-5 text-[13.5px] text-slate">
+                    <div className="flex items-center gap-5 text-[14.5px] text-slate">
                       <a href={`tel:${COMPANY.phoneHref}`} className="group flex items-center gap-2 transition hover:text-navy"><span className="grid size-7 place-items-center rounded-full bg-sky-50 text-sky-600 transition group-hover:bg-sky group-hover:text-white"><Phone size={14} /></span>{COMPANY.phone}</a>
                       <a href={`mailto:${COMPANY.email}`} className="group hidden items-center gap-2 transition hover:text-navy xl:flex"><span className="grid size-7 place-items-center rounded-full bg-sky-50 text-sky-600 transition group-hover:bg-sky group-hover:text-white"><Mail size={14} /></span>{COMPANY.email}</a>
                     </div>
                     <Link to="/" aria-label="Shipal home" className="group relative grid place-items-center">
                       <span aria-hidden className="absolute -inset-x-6 -inset-y-2 rounded-full bg-[radial-gradient(closest-side,rgba(8,168,228,.18),transparent)] opacity-0 transition duration-500 group-hover:opacity-100" />
-                      <img src={logo} alt="Shipal" width="180" height="48" className="relative h-9 w-auto transition-transform duration-500 group-hover:scale-105" />
+                      <img src={logo} alt="Shipal" width="180" height="48" className="relative h-10 w-auto transition-transform duration-500 group-hover:scale-105" />
                     </Link>
                     <div className="flex items-center justify-end gap-3">
                       <div className="flex items-center gap-1.5">
@@ -129,8 +129,9 @@ export default function Navbar() {
                   </div>
                 </motion.div>
               ) : (
-                <motion.div key="compact" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }} className="flex items-center justify-between gap-4 px-3 py-1.5 pl-6">
-                  <Link to="/" aria-label="Shipal home" className="shrink-0"><img src={logo} alt="Shipal" width="140" height="38" className="h-8 w-auto" /></Link>
+                <motion.div key="compact" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }} className="relative flex items-center justify-between gap-4 px-3 py-2 pl-7">
+                  <span aria-hidden className="pointer-events-none absolute inset-x-10 bottom-0 h-px bg-gradient-to-r from-transparent via-sky/60 to-transparent" />
+                  <Link to="/" aria-label="Shipal home" className="group shrink-0"><img src={logo} alt="Shipal" width="180" height="48" className="h-9 w-auto transition-transform duration-500 group-hover:scale-105" /></Link>
                   <ul className="flex items-center gap-0.5">{NAV.map(renderItem)}</ul>
                   <QuoteButton />
                 </motion.div>
@@ -174,7 +175,7 @@ export default function Navbar() {
               <div className="mt-6 grid grid-cols-2 gap-2">
                 {SERVICES.map((s) => (
                   <Link key={s.slug} to={`/services/${s.slug}`} className="rounded-md bg-white/5 px-4 py-3 text-sm text-white/80">
-                    {s.title}{s.soon && <span className="mt-1 block text-[11px] font-semibold uppercase tracking-wider text-sky">Coming soon</span>}
+                    {s.title}{s.soon && <span className="mt-1 block text-[12px] font-semibold uppercase tracking-wider text-sky">Coming soon</span>}
                   </Link>
                 ))}
               </div>
@@ -199,7 +200,7 @@ export default function Navbar() {
 
 function QuoteButton() {
   return (
-    <Link to="/quote" className="group inline-flex shrink-0 items-center gap-2 rounded-full bg-gradient-to-r from-navy to-sky-600 px-5 py-2 text-sm font-medium text-white shadow-[0_10px_24px_-10px_rgba(8,120,200,.8)] transition hover:brightness-110">
+    <Link to="/quote" className="group inline-flex shrink-0 items-center gap-2 rounded-full bg-gradient-to-r from-navy to-sky-600 px-5 py-2.5 text-[15px] font-semibold text-white shadow-[0_10px_24px_-10px_rgba(8,120,200,.8)] transition hover:brightness-110">
       Get a quote
       <ArrowUpRight size={16} className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
     </Link>
@@ -212,12 +213,12 @@ function NavItem({ to, label }) {
       to={to}
       end={to === '/'}
       className={({ isActive }) =>
-        `group relative block overflow-hidden whitespace-nowrap rounded-full px-2.5 py-1.5 text-[15px] xl:px-4 font-medium transition-colors ${isActive ? 'bg-sky-50 text-navy' : 'text-ink/70 hover:text-navy'}`
+        `group relative block overflow-hidden whitespace-nowrap rounded-full px-2.5 py-1.5 text-[16px] xl:px-4 xl:text-[16.5px] font-semibold tracking-[-0.005em] transition-colors ${isActive ? 'bg-sky-50 text-navy' : 'text-ink/70 hover:text-navy'}`
       }
     >
       {({ isActive }) => (
         <>
-          <span className="relative block h-[22px] overflow-hidden">
+          <span className="relative block h-[24px] overflow-hidden">
             <span className="block transition-transform duration-500 ease-[cubic-bezier(.22,1,.36,1)] group-hover:-translate-y-full">{label}</span>
             <span className="absolute inset-0 block translate-y-full text-sky-600 transition-transform duration-500 ease-[cubic-bezier(.22,1,.36,1)] group-hover:translate-y-0">{label}</span>
           </span>

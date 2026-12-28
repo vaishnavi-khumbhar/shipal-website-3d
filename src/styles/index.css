@@ -11,8 +11,8 @@
   --color-mist: #eef6fb;
   --color-ink: #20243a;
   --color-slate: #4a5068;
-  --font-display: "Outfit Variable", "Outfit", system-ui, sans-serif;
-  --font-sans: "DM Sans Variable", "DM Sans", system-ui, sans-serif;
+  --font-display: "Sansita", system-ui, sans-serif;
+  --font-sans: "Sansita", system-ui, sans-serif;
   /* Larger, easier-to-read text sizes across the whole site */
   --text-xs: 0.8125rem;
   --text-sm: 0.9375rem;
@@ -52,7 +52,7 @@
   .display-xl { font-size: clamp(2.9rem, 7.4vw, 7.4rem); line-height: .95; letter-spacing: -0.01em; }
   .display-lg { font-size: clamp(2.3rem, 5vw, 4.6rem); line-height: 1; letter-spacing: -0.01em; }
   .display-md { font-size: clamp(1.9rem, 3.4vw, 3.1rem); line-height: 1.05; letter-spacing: -0.01em; }
-  .muted-tail { @apply text-navy/35; }
+  .muted-tail { color: inherit; }
   .lead { @apply text-lg leading-relaxed text-slate; }
   .grain::after {
     content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .07; mix-blend-mode: overlay;
@@ -77,6 +77,8 @@
 }
 
 @keyframes marquee { to { transform: translateX(-50%); } }
+@keyframes bubble { 0% { transform: translateY(0) translateX(0); opacity: 0; } 10% { opacity: .9; } 50% { transform: translateY(-50vh) translateX(12px); } 100% { transform: translateY(-105vh) translateX(-8px); opacity: 0; } }
+@keyframes caustic { 0% { transform: scale(1) translate(0,0); } 100% { transform: scale(1.15) translate(3%,2%); } }
 @keyframes floaty { 50% { transform: translateY(-10px); } }
 @keyframes pulse-ring { 0% { transform: scale(.6); opacity: .9 } 100% { transform: scale(2.4); opacity: 0 } }
 @keyframes scroll-dot { 0% { transform: translateY(0); opacity: 1 } 80% { transform: translateY(14px); opacity: 0 } 100% { opacity: 0 } }

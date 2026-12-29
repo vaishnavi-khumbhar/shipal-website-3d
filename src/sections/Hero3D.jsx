@@ -94,38 +94,40 @@ export default function Hero3D() {
         <Loader />
 
         {/* legibility veil behind the copy */}
-        <div aria-hidden className="pointer-events-none absolute inset-y-0 left-0 w-full bg-gradient-to-r from-[#061a3d]/90 via-[#0a2a57]/55 to-transparent sm:w-[68%]" />
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-56 bg-gradient-to-b from-[#061a3d]/70 via-[#061a3d]/25 to-transparent" />
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#061a3d]/60 to-transparent" />
+        <div aria-hidden className="pointer-events-none absolute inset-y-0 left-0 w-full bg-gradient-to-r from-[#0b3a6e]/75 via-[#1565a8]/40 to-transparent sm:w-[68%]" />
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-56 bg-gradient-to-b from-[#0b3a6e]/35 via-[#0b3a6e]/10 to-transparent" />
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#0b3a6e]/35 to-transparent" />
         <div aria-hidden className="pointer-events-none absolute -left-40 top-1/3 h-[520px] w-[520px] rounded-full bg-sky/20 blur-[120px]" />
 
         {/* Chapter 1 */}
-        <div className="hc-1 absolute inset-0 flex items-start pb-8 pt-[7.5rem] sm:items-center sm:pb-[clamp(1rem,4vh,3rem)] sm:pt-[clamp(7rem,17vh,9.5rem)]">
+        <div className="hc-1 absolute inset-0 flex items-start pb-6 pt-[6.5rem] sm:items-center sm:pt-32 lg:pt-[7.5rem]">
           <div className="container-x">
-            <div className="max-w-[760px]">
-              <h1 className="flex items-center gap-3 font-display text-[clamp(16px,min(1.75vw,3.2vh),24px)] font-bold leading-tight tracking-[0.01em] text-white [text-shadow:0_2px_14px_rgba(6,26,61,.65)]">
-                <span aria-hidden className="hidden h-[3px] w-12 shrink-0 rounded-full bg-gradient-to-r from-sky to-[#7fe0ff] sm:block" />
-                <span>Leading Freight Forwarding <span className="whitespace-nowrap">Company <span className="text-[#5fd0ff]">in India</span></span></span>
+            <div className="max-w-[780px]">
+              {/* navy → sky pill, same colours as the navbar */}
+              <h1 className="inline-flex items-center gap-2.5 rounded-full bg-white/90 py-1.5 pl-2 pr-5 font-display text-[clamp(13px,min(1.3vw,2.7vh),17px)] font-bold leading-tight text-navy shadow-[0_12px_28px_-16px_rgba(8,26,61,.5)] ring-1 ring-white backdrop-blur-md">
+                <span aria-hidden className="grid size-6 shrink-0 place-items-center rounded-full bg-gradient-to-r from-sky-600 to-sky"><span className="size-2 rounded-full bg-white" /></span>
+                <span>Leading Freight Forwarding Company <span className="text-sky-600">in India</span></span>
               </h1>
               <MaskHeading
                 as="p"
                 immediate
                 delay={0.5}
-                className="mt-[clamp(0.6rem,1.8vh,1.1rem)] text-[clamp(2rem,min(4.8vw,7.6vh),4.5rem)] font-bold leading-[1.02] tracking-[-0.015em] text-white drop-shadow-[0_4px_30px_rgba(0,0,0,.25)]"
+                className="mt-[clamp(0.6rem,2vh,1.25rem)] text-[clamp(1.85rem,9vw,2.6rem)] sm:text-[clamp(2.4rem,min(5.4vw,10.2vh),5.5rem)] font-bold leading-[1.06] tracking-[-0.02em] text-white drop-shadow-[0_4px_30px_rgba(0,0,0,.35)]"
                 lines={['Your container cargo', <span key="b">is <span className="bg-gradient-to-r from-sky to-[#7fe0ff] bg-clip-text text-transparent">in our hands.</span></span>]}
               />
-              <p className="mt-[clamp(0.8rem,2.2vh,1.4rem)] max-w-[580px] text-[clamp(16px,2.7vh,20px)] font-medium leading-relaxed text-white/85 [text-shadow:0_1px_10px_rgba(6,26,61,.55)]">
+              <p className="mt-[clamp(0.6rem,2vh,1.25rem)] max-w-[640px] border-l-[3px] border-sky pl-4 text-[17px] sm:text-[clamp(17px,3.1vh,22px)] font-medium leading-relaxed text-white/90 [text-shadow:0_1px_10px_rgba(6,26,61,.6)]">
                 {COMPANY.heroText}
               </p>
-              <div className="mt-[clamp(1rem,2.8vh,1.75rem)] flex flex-wrap gap-3">
+              <div className="mt-[clamp(1rem,3vh,2rem)] flex flex-wrap gap-3">
                 <Button to="/quote" variant="sky">Get a quote</Button>
                 <Button to="/services" variant="outlineLight" className="backdrop-blur-md">Explore our services</Button>
               </div>
-              <div className="mt-[clamp(1rem,3vh,2rem)] hidden flex-wrap gap-x-6 gap-y-2 border-t border-white/15 pt-[clamp(0.8rem,2vh,1.25rem)] text-[16px] font-semibold text-white/80 sm:flex">
+              {/* highlights in a navy bar that mirrors the navbar */}
+              <ul className="mt-[clamp(1rem,3.2vh,2.25rem)] hidden w-fit items-center divide-x divide-navy/15 rounded-full bg-white/90 py-[clamp(0.55rem,1.6vh,0.9rem)] text-[clamp(14px,2.6vh,17px)] font-semibold text-navy shadow-[0_16px_34px_-18px_rgba(8,26,61,.55)] ring-1 ring-white backdrop-blur-md sm:flex">
                 {['Sea & air freight', 'FCL · LCL · Reefer', 'Mumbai HQ · Since 2021'].map((t) => (
-                  <span key={t} className="flex items-center gap-2"><span className="h-2 w-2 rounded-full bg-sky" />{t}</span>
+                  <li key={t} className="flex items-center gap-2.5 whitespace-nowrap px-4 lg:px-6"><span className="size-2 rounded-full bg-sky shadow-[0_0_10px_2px_rgba(8,168,228,.8)]" />{t}</li>
                 ))}
-              </div>
+              </ul>
             </div>
           </div>
         </div>

@@ -75,68 +75,52 @@ export default function Navbar() {
 
   return (
     <>
-      <header className="fixed inset-x-0 top-0 z-50 flex flex-col items-center px-3 pt-3 sm:px-5 sm:pt-4">
+      <header className="fixed inset-x-0 top-0 z-50 flex flex-col items-center px-3 pt-2 sm:px-5 lg:pt-1.5">
         <motion.nav
           aria-label="Main"
           initial={{ y: -40, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1], delay: 0.2 }}
-          className={`w-full max-w-[1320px] border transition-all duration-500 ${scrolled ? 'rounded-full' : 'rounded-full lg:rounded-[28px]'} ${
-            scrolled
-              ? 'border-navy/10 bg-white/90 shadow-[0_14px_44px_-14px_rgba(8,26,61,.35)] backdrop-blur-xl'
-              : 'border-white/70 bg-white/85 shadow-[0_18px_50px_-20px_rgba(8,26,61,.55)] backdrop-blur-xl'
+          className={`w-full max-w-[1320px] rounded-[22px] bg-gradient-to-r from-sky/60 via-white to-sky/60 p-px transition-shadow duration-500 lg:rounded-[26px] ${
+            scrolled ? 'shadow-[0_16px_40px_-16px_rgba(8,26,61,.45)]' : 'shadow-[0_24px_60px_-24px_rgba(8,26,61,.65)]'
           }`}
         >
-          {/* ----- mobile / tablet: call · logo · menu ----- */}
-          <div className="grid grid-cols-[1fr_auto_1fr] items-center px-2 py-2 sm:px-3 lg:hidden">
-            <a href={`tel:${COMPANY.phoneHref}`} aria-label={`Call ${COMPANY.phone}`} className="grid h-11 w-11 place-items-center rounded-full bg-sky-50 text-navy"><Phone size={18} /></a>
-            <Link to="/" aria-label="Shipal home"><img src={logo} alt="Shipal" width="140" height="38" className="h-8 w-auto sm:h-9" /></Link>
-            <div className="flex items-center justify-end gap-2">
-              <Link to="/quote" className="hidden items-center gap-2 rounded-full bg-gradient-to-r from-navy to-sky-600 px-4 py-2.5 text-sm font-medium text-white sm:inline-flex">Get a quote<ArrowUpRight size={16} /></Link>
-              <button type="button" onClick={() => setOpen(true)} className="grid h-11 w-11 place-items-center rounded-full bg-navy text-white" aria-label="Open menu" aria-expanded={open}><Menu size={20} /></button>
+          <div className="rounded-[21px] bg-white/95 backdrop-blur-xl lg:rounded-[25px]">
+            {/* ----- mobile / tablet: call · logo · menu ----- */}
+            <div className="grid grid-cols-[1fr_auto_1fr] items-center px-2.5 py-2 lg:hidden">
+              <a href={`tel:${COMPANY.phoneHref}`} aria-label={`Call ${COMPANY.phone}`} className="grid h-11 w-11 place-items-center rounded-2xl bg-sky-50 text-navy ring-1 ring-sky/20"><Phone size={18} /></a>
+              <Link to="/" aria-label="Shipal home"><img src={logo} alt="Shipal" width="140" height="38" className="h-8 w-auto sm:h-9" /></Link>
+              <div className="flex justify-end">
+                <button type="button" onClick={() => setOpen(true)} className="grid h-11 w-11 place-items-center rounded-2xl bg-gradient-to-br from-navy-900 to-sky-600 text-white shadow-glow" aria-label="Open menu" aria-expanded={open}><Menu size={20} /></button>
+              </div>
             </div>
-          </div>
 
-          {/* ----- desktop ----- */}
-          <div className="hidden lg:block">
-            <AnimatePresence mode="wait" initial={false}>
-              {!scrolled ? (
-                <motion.div key="full" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}>
-                  {/* row 1: contact · centred logo · social + quote */}
-                  <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-6 px-6 pt-2">
-                    <div className="flex items-center gap-5 text-[14.5px] text-slate">
-                      <a href={`tel:${COMPANY.phoneHref}`} className="group flex items-center gap-2 transition hover:text-navy"><span className="grid size-7 place-items-center rounded-full bg-sky-50 text-sky-600 transition group-hover:bg-sky group-hover:text-white"><Phone size={14} /></span>{COMPANY.phone}</a>
-                      <a href={`mailto:${COMPANY.email}`} className="group hidden items-center gap-2 transition hover:text-navy xl:flex"><span className="grid size-7 place-items-center rounded-full bg-sky-50 text-sky-600 transition group-hover:bg-sky group-hover:text-white"><Mail size={14} /></span>{COMPANY.email}</a>
-                    </div>
-                    <Link to="/" aria-label="Shipal home" className="group relative grid place-items-center">
-                      <span aria-hidden className="absolute -inset-x-6 -inset-y-2 rounded-full bg-[radial-gradient(closest-side,rgba(8,168,228,.18),transparent)] opacity-0 transition duration-500 group-hover:opacity-100" />
-                      <img src={logo} alt="Shipal" width="180" height="48" className="relative h-9 w-auto transition-transform duration-500 group-hover:scale-105" />
-                    </Link>
-                    <div className="flex items-center justify-end gap-3">
-                      <div className="flex items-center gap-1.5">
-                        {SOCIAL.filter((x) => x.url).map((x) => (
-                          <a key={x.id} href={x.url} target="_blank" rel="noopener noreferrer" aria-label={x.label} className={`grid size-7 place-items-center rounded-full bg-navy/[0.06] text-navy transition duration-300 hover:-translate-y-0.5 hover:text-white ${SOCIAL_HOVER[x.id] || 'hover:bg-sky'}`}>
-                            {x.id === 'whatsapp' ? <WhatsAppIcon className="size-3.5" /> : <svg viewBox="0 0 24 24" className="size-3.5" fill="currentColor" aria-hidden><path d={socialPath[x.id]} /></svg>}
-                          </a>
-                        ))}
-                      </div>
-                      <QuoteButton />
-                    </div>
+            {/* ----- desktop: contact · centred logo · social + quote, links below ----- */}
+            <div className="hidden lg:block">
+              <div className={`grid grid-cols-[1fr_auto_1fr] items-center gap-6 px-5 transition-all duration-500 ${scrolled ? 'pt-1' : 'pt-1.5'}`}>
+                <div className="flex items-center gap-5 text-[13.5px] font-semibold text-navy-900">
+                  <a href={`tel:${COMPANY.phoneHref}`} className="group flex items-center gap-2 transition hover:text-sky-600"><span className="grid size-7 place-items-center rounded-full bg-gradient-to-br from-navy to-sky-600 text-white transition group-hover:scale-110"><Phone size={14} /></span>{COMPANY.phone}</a>
+                  <a href={`mailto:${COMPANY.email}`} className="group hidden items-center gap-2 transition hover:text-sky-600 xl:flex"><span className="grid size-7 place-items-center rounded-full bg-gradient-to-br from-navy to-sky-600 text-white transition group-hover:scale-110"><Mail size={14} /></span>{COMPANY.email}</a>
+                </div>
+                <Link to="/" aria-label="Shipal home" className="group grid place-items-center">
+                  <img src={logo} alt="Shipal" width="180" height="48" className={`w-auto transition-all duration-500 group-hover:scale-105 ${scrolled ? 'h-7' : 'h-9'}`} />
+                </Link>
+                <div className="flex items-center justify-end gap-3">
+                  <div className="flex items-center gap-1.5">
+                    {SOCIAL.filter((x) => x.url).map((x) => (
+                      <a key={x.id} href={x.url} target="_blank" rel="noopener noreferrer" aria-label={x.label} className={`grid size-7 place-items-center rounded-full border border-navy/15 text-navy transition duration-300 hover:-translate-y-0.5 hover:border-transparent hover:text-white ${SOCIAL_HOVER[x.id] || 'hover:bg-sky'}`}>
+                        {x.id === 'whatsapp' ? <WhatsAppIcon className="size-3.5" /> : <svg viewBox="0 0 24 24" className="size-3.5" fill="currentColor" aria-hidden><path d={socialPath[x.id]} /></svg>}
+                      </a>
+                    ))}
                   </div>
-                  {/* row 2: all links together, centred */}
-                  <div className="mx-6 mt-2 flex justify-center border-t border-navy/10 py-0.5">
-                    <ul className="flex items-center gap-1">{NAV.map(renderItem)}</ul>
-                  </div>
-                </motion.div>
-              ) : (
-                <motion.div key="compact" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }} className="relative flex items-center justify-between gap-4 px-3 py-2 pl-7">
-                  <span aria-hidden className="pointer-events-none absolute inset-x-10 bottom-0 h-px bg-gradient-to-r from-transparent via-sky/60 to-transparent" />
-                  <Link to="/" aria-label="Shipal home" className="group shrink-0"><img src={logo} alt="Shipal" width="180" height="48" className="h-8 w-auto transition-transform duration-500 group-hover:scale-105" /></Link>
-                  <ul className="flex items-center gap-0.5">{NAV.map(renderItem)}</ul>
                   <QuoteButton />
-                </motion.div>
-              )}
-            </AnimatePresence>
+                </div>
+              </div>
+              {/* all links together in a navy bar, centred */}
+              <div className={`flex justify-center px-2 pb-1.5 transition-all duration-500 ${scrolled ? 'pt-1' : 'pt-1.5'}`}>
+                <ul className="flex w-full items-center justify-center gap-1 rounded-full bg-sky-50 p-0.5 ring-1 ring-sky/20 xl:gap-2">{NAV.map(renderItem)}</ul>
+              </div>
+            </div>
           </div>
         </motion.nav>
       </header>
@@ -144,7 +128,7 @@ export default function Navbar() {
       <AnimatePresence>
         {open && (
           <motion.div
-            className="fixed inset-0 z-[60] flex flex-col bg-navy-900 text-white lg:hidden"
+            className="fixed inset-0 z-[100] flex flex-col bg-navy-900 text-white lg:hidden"
             initial={{ clipPath: 'circle(0% at 92% 6%)' }}
             animate={{ clipPath: 'circle(150% at 92% 6%)' }}
             exit={{ clipPath: 'circle(0% at 92% 6%)' }}
@@ -153,22 +137,23 @@ export default function Navbar() {
             aria-modal="true"
             aria-label="Menu"
           >
-            <div className="flex items-center justify-between px-6 pt-6">
-              <img src={logoWhite} alt="Shipal" className="h-7 w-auto" />
-              <button onClick={() => setOpen(false)} className="grid h-11 w-11 place-items-center rounded-full bg-white/10" aria-label="Close menu">
+            <div className="grid grid-cols-[1fr_auto_1fr] items-center px-5 pt-5">
+              <span />
+              <img src={logoWhite} alt="Shipal" className="h-8 w-auto" />
+              <button onClick={() => setOpen(false)} className="grid h-11 w-11 place-items-center justify-self-end rounded-2xl bg-white/10 ring-1 ring-white/15" aria-label="Close menu">
                 <X size={20} />
               </button>
             </div>
-            <nav className="mt-10 flex-1 overflow-y-auto px-6">
-              {[...NAV, { to: '/quote', label: 'Get a quote' }].map((n, i) => (
-                <motion.div key={n.to} initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.2 + i * 0.06, duration: 0.6, ease: [0.22, 1, 0.36, 1] }}>
+            <nav className="mt-6 flex-1 overflow-y-auto px-5">
+              {NAV.map((n, i) => (
+                <motion.div key={n.to} initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.2 + i * 0.05, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}>
                   <NavLink
                     to={n.to}
                     end={n.to === '/'}
-                    className={({ isActive }) => `flex items-center justify-between border-b border-white/10 py-4 font-display text-4xl font-medium tracking-normal ${isActive ? 'text-sky' : 'text-white'}`}
+                    className={({ isActive }) => `mb-2 flex items-center justify-between rounded-2xl px-5 py-3.5 font-display text-xl font-bold ${isActive ? 'bg-gradient-to-r from-sky-600 to-sky text-white' : 'bg-white/[0.06] text-white ring-1 ring-white/10'}`}
                   >
                     {n.label}
-                    <ArrowUpRight className="opacity-40" />
+                    <ArrowUpRight size={20} className="opacity-60" />
                   </NavLink>
                 </motion.div>
               ))}
@@ -180,7 +165,8 @@ export default function Navbar() {
                 ))}
               </div>
             </nav>
-            <div className="space-y-2 px-6 pb-8 pt-4 text-sm text-white/70">
+            <div className="space-y-2 border-t border-white/10 px-5 pb-6 pt-4 text-sm text-white/70">
+              <Link to="/quote" className="mb-3 flex items-center justify-center gap-2 rounded-full bg-white py-3.5 text-base font-bold text-navy">Get a quote<ArrowUpRight size={18} /></Link>
               <a href={`tel:${COMPANY.mobileHref}`} className="flex items-center gap-2"><Phone size={15} /> {COMPANY.mobile}</a>
               <a href={`mailto:${COMPANY.email}`} className="flex items-center gap-2"><Mail size={15} /> {COMPANY.email}</a>
               <div className="flex gap-2 pt-3">
@@ -200,7 +186,7 @@ export default function Navbar() {
 
 function QuoteButton() {
   return (
-    <Link to="/quote" className="group inline-flex shrink-0 items-center gap-2 rounded-full bg-gradient-to-r from-navy to-sky-600 px-5 py-2 text-[14.5px] font-semibold text-white shadow-[0_10px_24px_-10px_rgba(8,120,200,.8)] transition hover:brightness-110">
+    <Link to="/quote" className="group inline-flex shrink-0 items-center gap-2 rounded-full bg-gradient-to-r from-navy to-sky-600 px-4 py-1.5 text-[14px] font-semibold text-white shadow-[0_10px_24px_-10px_rgba(8,120,200,.8)] transition hover:brightness-110">
       Get a quote
       <ArrowUpRight size={16} className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
     </Link>
@@ -213,16 +199,14 @@ function NavItem({ to, label }) {
       to={to}
       end={to === '/'}
       className={({ isActive }) =>
-        `group relative block overflow-hidden whitespace-nowrap rounded-full px-2.5 py-1.5 text-[15.5px] xl:px-4 xl:text-[16px] font-medium tracking-[-0.005em] transition-colors ${isActive ? 'bg-sky-50 text-navy' : 'text-ink/70 hover:text-navy'}`
+        `relative block whitespace-nowrap rounded-full px-4 py-1 text-[14.5px] font-semibold transition-colors xl:px-5 xl:text-[15px] ${isActive ? 'text-white' : 'text-navy hover:bg-white hover:text-sky-600'}`
       }
     >
       {({ isActive }) => (
         <>
-          <span className="relative block h-[23px] overflow-hidden">
-            <span className="block transition-transform duration-500 ease-[cubic-bezier(.22,1,.36,1)] group-hover:-translate-y-full">{label}</span>
-            <span className="absolute inset-0 block translate-y-full text-sky-600 transition-transform duration-500 ease-[cubic-bezier(.22,1,.36,1)] group-hover:translate-y-0">{label}</span>
-          </span>
-          {isActive && <motion.span layoutId="nav-dot" className="absolute bottom-0.5 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-sky" />}
+          {/* sliding highlight behind the current page */}
+          {isActive && <motion.span layoutId="nav-pill" className="absolute inset-0 rounded-full bg-gradient-to-r from-sky-600 to-sky shadow-[0_6px_18px_-4px_rgba(8,168,228,.9)]" transition={{ type: 'spring', stiffness: 380, damping: 32 }} />}
+          <span className="relative">{label}</span>
         </>
       )}
     </NavLink>

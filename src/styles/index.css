@@ -11,8 +11,8 @@
   --color-mist: #eef6fb;
   --color-ink: #20243a;
   --color-slate: #4a5068;
-  --font-display: "Sansita", system-ui, sans-serif;
-  --font-sans: "Sansita", system-ui, sans-serif;
+  --font-display: "Cormorant Garamond Variable", Georgia, serif;
+  --font-sans: "Manrope Variable", system-ui, sans-serif;
   /* Larger, easier-to-read text sizes across the whole site */
   --text-xs: 0.8125rem;
   --text-sm: 0.9375rem;
@@ -39,7 +39,7 @@
   html.lenis, html.lenis body { height: auto; }
   .lenis.lenis-smooth { scroll-behavior: auto !important; }
   body { @apply bg-white text-ink font-sans; overflow-x: clip; font-weight: 450; font-size: 1.0625rem; }
-  h1, h2, h3, h4 { @apply font-display text-navy; letter-spacing: -0.005em; }
+  h1, h2, h3, h4 { @apply font-display text-navy; font-weight: 700; letter-spacing: -0.005em; }
   ::selection { background: var(--color-sky); color: white; }
   :focus-visible { outline: 2px solid var(--color-sky); outline-offset: 3px; border-radius: 6px; }
   img { user-select: none; }

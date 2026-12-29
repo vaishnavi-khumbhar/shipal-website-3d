@@ -238,7 +238,7 @@ export const whyChoose = {
   text: 'Get expert assistance from a team with extensive knowledge and experience in the logistics industry.',
   items: [
     { title: 'Cost-efficient Services', icon: 'BadgeIndianRupee', media: 'containers', text: 'Save money on transportation and warehousing costs by outsourcing your logistics operations to us. We negotiate better rates with carriers and lower warehousing costs.' },
-    { title: 'Scalability', icon: 'TrendingUp', media: 'warehouse', text: 'Our flexible logistics solutions scale with your business, allowing you to easily adapt to demand changes without investing in your own infrastructure.' },
+    { title: 'Scalability', icon: 'TrendingUp', media: 'portAerial', text: 'Our flexible logistics solutions scale with your business, allowing you to easily adapt to demand changes without investing in your own infrastructure.' },
     { title: 'Efficiency and Reliability', icon: 'Gauge', media: 'portSunset', text: 'We use advanced technology like real-time tracking, automated inventory management, and analytics to enhance efficiency, cut costs, and boost supply chain reliability.' },
   ],
 };

@@ -101,8 +101,9 @@ export default function Hero3D() {
 
         {/* Chapter 1 */}
         <div className="hc-1 absolute inset-0 flex items-start pb-6 pt-[6.5rem] sm:items-center sm:pt-32 lg:pt-[7.5rem]">
-          <div className="container-x">
-            <div className="max-w-[780px]">
+          {/* text hugs the left edge on every screen width so it never runs into the 3D ship */}
+          <div className="w-full px-5 sm:px-10 lg:px-[5vw]">
+            <div className="max-w-[640px] xl:max-w-[700px]">
               {/* navy → sky pill, same colours as the navbar */}
               <h1 className="inline-flex items-center gap-2.5 rounded-full bg-white/90 py-1.5 pl-2 pr-5 font-display text-[clamp(13px,min(1.3vw,2.7vh),17px)] font-bold leading-tight text-navy shadow-[0_12px_28px_-16px_rgba(8,26,61,.5)] ring-1 ring-white backdrop-blur-md">
                 <span aria-hidden className="grid size-6 shrink-0 place-items-center rounded-full bg-gradient-to-r from-sky-600 to-sky"><span className="size-2 rounded-full bg-white" /></span>
@@ -112,10 +113,10 @@ export default function Hero3D() {
                 as="p"
                 immediate
                 delay={0.5}
-                className="mt-[clamp(0.6rem,2vh,1.25rem)] text-[clamp(1.85rem,9vw,2.6rem)] sm:text-[clamp(2.4rem,min(5.4vw,10.2vh),5.5rem)] font-bold leading-[1.06] tracking-[-0.02em] text-white drop-shadow-[0_4px_30px_rgba(0,0,0,.35)]"
+                className="mt-[clamp(0.6rem,2vh,1.25rem)] text-[clamp(1.85rem,9vw,2.6rem)] sm:text-[clamp(2.2rem,min(4.1vw,8.4vh),4.4rem)] font-bold leading-[1.06] tracking-[-0.02em] text-white drop-shadow-[0_4px_30px_rgba(0,0,0,.35)]"
                 lines={['Your container cargo', <span key="b">is <span className="bg-gradient-to-r from-sky to-[#7fe0ff] bg-clip-text text-transparent">in our hands.</span></span>]}
               />
-              <p className="mt-[clamp(0.6rem,2vh,1.25rem)] max-w-[640px] border-l-[3px] border-sky pl-4 text-[17px] sm:text-[clamp(17px,3.1vh,22px)] font-medium leading-relaxed text-white/90 [text-shadow:0_1px_10px_rgba(6,26,61,.6)]">
+              <p className="mt-[clamp(0.6rem,2vh,1.25rem)] max-w-[500px] border-l-[3px] border-sky pl-4 text-[17px] sm:text-[clamp(17px,2.8vh,20px)] font-medium leading-relaxed text-white/90 [text-shadow:0_1px_10px_rgba(6,26,61,.6)]">
                 {COMPANY.heroText}
               </p>
               <div className="mt-[clamp(1rem,3vh,2rem)] flex flex-wrap gap-3">
@@ -125,7 +126,7 @@ export default function Hero3D() {
               {/* highlights in a navy bar that mirrors the navbar */}
               <ul className="mt-[clamp(1rem,3.2vh,2.25rem)] hidden w-fit items-center divide-x divide-navy/15 rounded-full bg-white/90 py-[clamp(0.55rem,1.6vh,0.9rem)] text-[clamp(14px,2.6vh,17px)] font-semibold text-navy shadow-[0_16px_34px_-18px_rgba(8,26,61,.55)] ring-1 ring-white backdrop-blur-md sm:flex">
                 {['Sea & air freight', 'FCL · LCL · Reefer', 'Mumbai HQ · Since 2021'].map((t) => (
-                  <li key={t} className="flex items-center gap-2.5 whitespace-nowrap px-4 lg:px-6"><span className="size-2 rounded-full bg-sky shadow-[0_0_10px_2px_rgba(8,168,228,.8)]" />{t}</li>
+                  <li key={t} className="flex items-center gap-2.5 whitespace-nowrap px-4 xl:px-6"><span className="size-2 rounded-full bg-sky shadow-[0_0_10px_2px_rgba(8,168,228,.8)]" />{t}</li>
                 ))}
               </ul>
             </div>

@@ -266,12 +266,11 @@ export const careers = {
 export const offices = [
   {
     id: 'mumbai', group: 'Our Location', title: 'Corporate Office – Mumbai', city: 'Mumbai', country: 'India',
-    lines: ['209, Nirma Plaza, Makwana Road, Marol,', 'Near Marol Metro, Andheri East,', 'Mumbai – 400059'],
+    lines: ['509, Nirma Plaza, Makwana Road, Marol,', 'Near Marol Metro, Andheri East,', 'Mumbai, Maharashtra – 400059'],
     phones: [
-      { label: 'Telephone', display: '+022-44553345', tel: '+912244553345' },
       { label: 'Mobile', display: '+91 9833858509', tel: '+919833858509' },
     ],
-    map: '209, Nirma Plaza, Makwana Road, Marol, Andheri East, Mumbai 400059', coords: [72.88, 19.12], primary: true,
+    map: '509, Nirma Plaza, Makwana Road, Marol, Andheri East, Mumbai, Maharashtra 400059', coords: [72.88, 19.12], primary: true,
   },
   {
     id: 'thailand', group: 'Overseas Branches', title: 'Overseas Branch – Thailand', city: 'Bangkok', country: 'Thailand',

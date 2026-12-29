@@ -74,7 +74,7 @@ app.post('/api/quote', async (req, res) => {
     // confirmation to the customer
     await transporter.sendMail({
       from: process.env.MAIL_FROM, to: clean(b.email, 200), subject: 'We received your enquiry – Shipal',
-      html: `<p style="font-family:sans-serif">Dear ${clean(b.name, 80)},</p><p style="font-family:sans-serif">Thank you for contacting Shipal. Our team will review your ${isContact ? 'message' : 'shipment details'} and get back to you. Office hours: Monday–Saturday, 9:45 AM–6:30 PM.</p><p style="font-family:sans-serif">— Team Shipal<br>importgroup@shipal.in · +022-44553345</p>`,
+      html: `<p style="font-family:sans-serif">Dear ${clean(b.name, 80)},</p><p style="font-family:sans-serif">Thank you for contacting Shipal. Our team will review your ${isContact ? 'message' : 'shipment details'} and get back to you. Office hours: Monday–Saturday, 9:45 AM–6:30 PM.</p><p style="font-family:sans-serif">— Team Shipal<br>importgroup@shipal.in · +91 9833858509</p>`,
     }).catch(() => {});
     res.json({ ok: true });
   } catch (e) {
@@ -116,4 +116,4 @@ const dist = path.resolve(__dirname, '../dist');
 app.use(express.static(dist, { maxAge: '7d', index: false }));
 app.get(/.*/, (_req, res) => res.sendFile(path.join(dist, 'index.html')));
 
-app.listen(PORT, () => console.log(`Shipal API on http://localhost:${PORT}  (About: ${aiReady()}, email: ${mailReady()}, tracking: ${trackingConfigured()})`.replace('About:', 'AI:')));
+app.listen(PORT, () => console.log(`Shipal API on http://localhost:${PORT}  (AI: ${aiReady()}, email: ${mailReady()}, tracking: ${trackingConfigured()})`));

@@ -1,115 +1,114 @@
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { Container, Snowflake, Boxes, Cog, Layers, Maximize2 } from 'lucide-react'
-import { Reveal, MaskHeading, Button } from '../components/ui.jsx'
+import { Container, Snowflake, Boxes, Cog, Layers, Maximize2, ArrowUpRight } from 'lucide-react'
+import { Reveal, MaskHeading } from '../components/ui.jsx'
 import { CARGO } from '../data/site.js'
 
 const ICONS = { Container, Snowflake, Boxes, Cog, Layers, Maximize2 }
+const EASE = [0.22, 1, 0.36, 1]
 
-/* Side view of a shipping container, drawn in SVG. 40' HC is longer and taller than 20' GP. */
-function ContainerArt({ len }) {
-  const long = len === 40
-  const w = long ? 300 : 160
-  const h = long ? 92 : 80
-  const ribs = Math.round(w / 12)
+// HD photos from Unsplash (free licence), used only in this section.
+// To swap a photo, replace its "photo-…" id. If a photo fails to load, the local fallback is shown.
+const u = (id, w) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=85`
+const PHOTOS = {
+  'Containerized Cargo': { id: 'photo-1759272548457-12b8580bfca7', fb: 'ships' }, // cargo ship being loaded at a port with cranes
+  'Reefer Shipments': { id: 'photo-1713950653257-33abeea82b40', fb: 'containers' }, // blue and white shipping containers
+  'Break Bulk': { id: 'photo-1784914183137-639150fe2abd', fb: 'port' }, // cranes lifting large pipes onto a cargo ship
+  'Special Equipment': { id: 'photo-1784915477040-00969e627588', fb: 'customs' }, // large ship docked beside a massive crane
+  'Flat Rack': { id: 'photo-1777181922137-53d605b2cec1', fb: 'portAerial' }, // excavator on a flatbed
+  ODC: { id: 'photo-1709687854484-1a82157d3391', fb: 'portSunset' }, // oversized load on a large truck
+  '20’ GP': { id: 'photo-1605732562742-3023a888e56e', fb: 'containers' }, // stacked orange containers against a blue sky
+  '40’ HC': { id: 'photo-1573030889348-c6b0f8b15e40', fb: 'ocean' }, // architectural shot of a cargo container stack
+}
+const local = (k) => `${import.meta.env.BASE_URL}images/${k}.webp`
+
+// The 6 cargo types, then the 2 standard containers.
+const ITEMS = [
+  ...CARGO.types.map((t) => ({ key: t.title, title: t.title, text: t.text, Icon: ICONS[t.icon] || Container, tag: 'Cargo type' })),
+  ...CARGO.containers.map((c) => ({ key: c.code, title: c.code, text: `${c.name} — ${c.text}`, Icon: Container, tag: 'Standard container' })),
+]
+
+function Photo({ name }) {
+  const p = PHOTOS[name] || { fb: 'containers' }
+  const [failed, setFailed] = useState(!p.id)
   return (
-    <svg viewBox={`0 0 ${w + 8} ${h + 18}`} className="h-full w-full" aria-hidden>
-      <defs>
-        <linearGradient id={`cb${len}`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#0d4a95" />
-          <stop offset="1" stopColor="#0a2a57" />
-        </linearGradient>
-      </defs>
-      <ellipse cx={(w + 8) / 2} cy={h + 12} rx={w / 2} ry="4" fill="#0a2a57" opacity=".15" />
-      <rect x="4" y="4" width={w} height={h} rx="3" fill={`url(#cb${len})`} />
-      {Array.from({ length: ribs }).map((_, i) => (
-        <rect key={i} x={10 + i * 12} y="10" width="5" height={h - 12} rx="1" fill="#ffffff" opacity=".08" />
-      ))}
-      <rect x="4" y="4" width={w} height="6" fill="#08a8e4" opacity=".9" />
-      <rect x="4" y={h - 2} width={w} height="6" fill="#061a3d" />
-      <text x={(w + 8) / 2} y={h / 2 + 12} textAnchor="middle" fill="#fff" fontFamily="inherit" fontWeight="700" fontSize={long ? 26 : 22} letterSpacing="3" opacity=".95">SHIPAL</text>
-      <text x={w - 8} y={h - 10} textAnchor="end" fill="#7fe0ff" fontFamily="inherit" fontWeight="600" fontSize="11">{long ? "40' HC" : "20' GP"}</text>
-    </svg>
+    <img
+      src={failed ? local(p.fb) : u(p.id, 1000)}
+      srcSet={failed ? undefined : `${u(p.id, 600)} 600w, ${u(p.id, 1000)} 1000w, ${u(p.id, 1600)} 1600w`}
+      sizes="(min-width:1024px) 300px, (min-width:640px) 45vw, 90vw"
+      alt={name}
+      loading="lazy"
+      decoding="async"
+      onError={() => setFailed(true)}
+      className="h-full w-full object-cover transition-transform duration-[1.2s] ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-110"
+    />
+  )
+}
+
+function Card({ it, i }) {
+  return (
+    <motion.article
+      initial={{ opacity: 0, y: 70 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: '-60px' }}
+      transition={{ duration: 0.9, delay: (i % 4) * 0.1, ease: EASE }}
+      whileHover={{ y: -8 }}
+      className="group flex flex-col rounded-[24px] bg-[#061a3d] p-4 shadow-[0_24px_50px_-28px_rgba(8,26,61,.65)] transition-shadow duration-500 hover:shadow-[0_34px_70px_-30px_rgba(8,26,61,.8)]"
+    >
+      {/* photo, shown clearly with no dark layer on top */}
+      <motion.div
+        initial={{ clipPath: 'inset(0 0 100% 0 round 16px)' }}
+        whileInView={{ clipPath: 'inset(0 0 0% 0 round 16px)' }}
+        viewport={{ once: true, margin: '-60px' }}
+        transition={{ duration: 1.1, delay: 0.15 + (i % 4) * 0.1, ease: EASE }}
+        className="relative aspect-[16/11] overflow-hidden rounded-2xl"
+      >
+        <Photo name={it.title} />
+        <span className="absolute left-3 top-3 grid size-10 place-items-center rounded-xl bg-white/90 text-sky-600 shadow-md backdrop-blur-md transition-colors duration-300 group-hover:bg-sky group-hover:text-white"><it.Icon size={19} /></span>
+      </motion.div>
+
+      {/* content: navy background, white text */}
+      <div className="flex flex-1 flex-col px-2 pb-2 pt-5">
+        <h3 className="font-display text-[22px] font-semibold leading-snug text-white">{it.title}</h3>
+        <p className="mt-2 flex-1 text-[15px] leading-relaxed text-white/80">{it.text}</p>
+        <Link to="/quote" className="mt-5 inline-flex w-fit items-center gap-1.5 text-[15px] font-semibold text-sky transition-colors hover:text-white">
+          Get a quote <ArrowUpRight size={16} className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+        </Link>
+      </div>
+    </motion.article>
+  )
+}
+
+/* Animated background: drifting glow blobs and a dotted grid. */
+
+function SeaBackground() {
+  return (
+    <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
+      {/* drifting glows */}
+      <motion.div className="absolute -left-40 top-0 h-[520px] w-[520px] rounded-full bg-sky/20 blur-[120px]" animate={{ x: [0, 120, 0], y: [0, 80, 0] }} transition={{ duration: 18, repeat: Infinity, ease: 'easeInOut' }} />
+      <motion.div className="absolute -right-40 bottom-0 h-[520px] w-[520px] rounded-full bg-navy/15 blur-[120px]" animate={{ x: [0, -140, 0], y: [0, -60, 0] }} transition={{ duration: 22, repeat: Infinity, ease: 'easeInOut' }} />
+      <motion.div className="absolute left-1/3 top-1/2 h-[360px] w-[360px] rounded-full bg-sky/10 blur-[100px]" animate={{ scale: [1, 1.25, 1] }} transition={{ duration: 12, repeat: Infinity, ease: 'easeInOut' }} />
+
+      {/* dotted grid that fades out at the edges */}
+      <div className="absolute inset-0 opacity-60 [mask-image:radial-gradient(ellipse_at_center,black_30%,transparent_75%)]" style={{ backgroundImage: 'radial-gradient(rgba(30,35,88,.16) 1.2px, transparent 1.2px)', backgroundSize: '26px 26px' }} />
+
+    </div>
   )
 }
 
 export default function CargoSolutions() {
   return (
     <section className="relative overflow-hidden bg-mist py-24 sm:py-32">
-      <div aria-hidden className="pointer-events-none absolute -right-40 top-10 h-[460px] w-[460px] rounded-full bg-sky/15 blur-[120px]" />
+      <SeaBackground />
       <div className="container-x relative">
-        <div className="grid gap-10 lg:grid-cols-12 lg:items-end">
-          <div className="lg:col-span-7">
-            <Reveal><span className="eyebrow">Cargo we handle</span></Reveal>
-            <MaskHeading
-              className="display-md mt-5"
-              lines={['Complete Cargo Solutions', <span key="c" className="muted-tail">for Every Shipping Need</span>]}
-            />
-          </div>
-          <Reveal delay={0.1} className="lg:col-span-5">
-            <p className="lead">{CARGO.intro}</p>
-          </Reveal>
+        <div className="mx-auto max-w-3xl text-center">
+          <Reveal><span className="eyebrow">Cargo we handle</span></Reveal>
+          <MaskHeading className="display-md mt-5 font-semibold text-navy" lines={['Complete Cargo Solutions', 'for Every Shipping Need']} />
         </div>
 
-        <Reveal delay={0.05} className="mt-8 max-w-4xl">
-          <p className="text-[17px] leading-relaxed text-slate">{CARGO.text}</p>
-        </Reveal>
-
-        {/* cargo types */}
-        <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {CARGO.types.map((t, i) => {
-            const I = ICONS[t.icon] || Container
-            return (
-              <Reveal key={t.title} delay={i * 0.06}>
-                <div className="group relative h-full overflow-hidden rounded-2xl border border-navy/10 bg-white p-6 transition duration-300 hover:-translate-y-1 hover:border-sky/40 hover:shadow-[0_30px_60px_-30px_rgba(8,26,61,.35)]">
-                  <span aria-hidden className="absolute right-4 top-2 font-display text-[64px] font-bold leading-none text-navy/[0.04] transition group-hover:text-sky/10">{String(i + 1).padStart(2, '0')}</span>
-                  <span className="relative grid h-12 w-12 place-items-center rounded-xl bg-sky-50 text-sky-600 transition duration-300 group-hover:bg-sky group-hover:text-white">
-                    <I size={22} />
-                  </span>
-                  <h3 className="relative mt-5 font-display text-xl font-semibold text-navy">{t.title}</h3>
-                  <p className="relative mt-2 text-slate">{t.text}</p>
-                  <span aria-hidden className="absolute inset-x-0 bottom-0 h-[3px] origin-left scale-x-0 bg-gradient-to-r from-sky to-[#2f72c0] transition-transform duration-500 group-hover:scale-x-100" />
-                </div>
-              </Reveal>
-            )
-          })}
-        </div>
-
-        {/* standard containers */}
-        <div className="mt-6 grid gap-4 lg:grid-cols-12">
-          <Reveal className="lg:col-span-4">
-            <div className="flex h-full flex-col justify-between gap-6 rounded-2xl bg-gradient-to-br from-[#061a3d] via-navy-900 to-[#0b3a78] p-7 text-white">
-              <div>
-                <p className="text-sm font-medium uppercase tracking-[0.18em] text-sky">Standard containers</p>
-                <p className="mt-3 font-display text-2xl font-semibold leading-snug">20’ GP and 40’ HC container shipping for businesses across global markets.</p>
-              </div>
-              <Button to="/quote" variant="sky" className="w-fit">Get a quote</Button>
-            </div>
-          </Reveal>
-          {CARGO.containers.map((c, i) => (
-            <Reveal key={c.code} delay={0.1 + i * 0.08} className="lg:col-span-4">
-              <div className="flex h-full flex-col rounded-2xl border border-navy/10 bg-white p-7">
-                <motion.div
-                  className="flex h-28 items-end overflow-hidden"
-                  initial="off"
-                  whileInView="on"
-                  viewport={{ once: true, margin: '-40px' }}
-                >
-                  <motion.div
-                    className={c.len === 40 ? 'h-full w-full' : 'h-[84%] w-[58%]'}
-                    variants={{ off: { x: '-110%', opacity: 0 }, on: { x: '0%', opacity: 1 } }}
-                    transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1], delay: 0.2 + i * 0.15 }}
-                  >
-                    <ContainerArt len={c.len} />
-                  </motion.div>
-                </motion.div>
-                <div className="mt-5 flex items-baseline gap-3">
-                  <span className="font-display text-3xl font-bold text-navy">{c.code}</span>
-                  <span className="rounded-full bg-sky-50 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-sky-600">{c.name}</span>
-                </div>
-                <p className="mt-2 text-slate">{c.text}</p>
-              </div>
-            </Reveal>
-          ))}
+        <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {ITEMS.map((it, i) => <Card key={it.key} it={it} i={i} />)}
         </div>
       </div>
     </section>

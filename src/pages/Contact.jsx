@@ -251,9 +251,9 @@ export default function Contact() {
 
   return (
     <>
-      <Seo title="Contact Us – Shipal Offices in Mumbai, Delhi-NCR, Chennai & Bangkok" description="Contact Shipal Line India Pvt Ltd. Corporate Office: 209, Nirma Plaza, Marol, Andheri East, Mumbai 400059. Email importgroup@shipal.in, Tel +022-44553345." path="/contact"
-        jsonLd={[breadcrumbLd([{ label: 'Home', to: '/' }, ...crumbs]), { '@context': 'https://schema.org', '@type': 'LocalBusiness', '@id': `${SITE}/#mumbai`, name: 'Shipal Line India Pvt Ltd – Corporate Office', parentOrganization: { '@id': `${SITE}/#org` }, email: company.email, telephone: '+91-22-44553345',
-          address: { '@type': 'PostalAddress', streetAddress: '209, Nirma Plaza, Makwana Road, Marol, Near Marol Metro, Andheri East', addressLocality: 'Mumbai', postalCode: '400059', addressRegion: 'Maharashtra', addressCountry: 'IN' },
+      <Seo title="Contact Us – Shipal Offices in Mumbai, Delhi-NCR, Chennai & Bangkok" description="Contact Shipal Line India Pvt Ltd. Corporate Office: 509, Nirma Plaza, Marol, Andheri East, Mumbai 400059. Email importgroup@shipal.in, Mobile +91 9833858509." path="/contact"
+        jsonLd={[breadcrumbLd([{ label: 'Home', to: '/' }, ...crumbs]), { '@context': 'https://schema.org', '@type': 'LocalBusiness', '@id': `${SITE}/#mumbai`, name: 'Shipal Line India Pvt Ltd – Corporate Office', parentOrganization: { '@id': `${SITE}/#org` }, email: company.email, telephone: '+91-9833858509',
+          address: { '@type': 'PostalAddress', streetAddress: '509, Nirma Plaza, Makwana Road, Marol, Near Marol Metro, Andheri East', addressLocality: 'Mumbai', postalCode: '400059', addressRegion: 'Maharashtra', addressCountry: 'IN' },
           openingHoursSpecification: [{ '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], opens: '09:45', closes: '18:30' }] }]} />
       <PageHero title="Contact *Us*" text="We're here to help! Get in touch with one of our offices below." crumbs={crumbs} />
 
@@ -262,7 +262,7 @@ export default function Contact() {
         <motion.div initial="hidden" whileInView="show" viewport={{ once: true }} variants={stagger(0.1)} className="wrap grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {[
             [Mail, 'Email us', <a href={`mailto:${company.email}`} className="break-all hover:text-sky-600">{company.email}</a>, 'Reply within one working day'],
-            [Phone, 'Call us', <a href={`tel:${hq.phones[0].tel}`} className="hover:text-sky-600">{hq.phones[0].display}</a>, `Mobile: ${hq.phones[1]?.display || ''}`],
+            [Phone, 'Call us', <a href={`tel:${hq.phones[0].tel}`} className="hover:text-sky-600">{hq.phones[0].display}</a>, 'Mon – Sat, 9:45 AM – 6:30 PM'],
             [WhatsAppIcon, 'WhatsApp', <a href={`https://wa.me/${company.whatsapp}`} target="_blank" rel="noopener noreferrer" className="hover:text-sky-600">{company.whatsappDisplay}</a>, 'Chat with our team'],
             [Clock, 'Working hours', <span>Mon – Sat · 9:45 AM – 6:30 PM</span>, 'Sunday closed'],
           ].map(([I, t, v, sub]) => (

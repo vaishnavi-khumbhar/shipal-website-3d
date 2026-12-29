@@ -1,92 +1,179 @@
-import { useLayoutEffect, useRef } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { gsap } from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { ArrowUpRight } from 'lucide-react'
-import { MaskHeading, Reveal, Img, Button } from '../components/ui.jsx'
-import { SERVICES, REEFER } from '../data/site.js'
-import { useMedia, useReducedMotion } from '../hooks/useMedia.js'
+import { motion, AnimatePresence } from 'framer-motion'
+import { ArrowLeft, ArrowRight, ArrowUpRight, Clock3 } from 'lucide-react'
+import { MaskHeading, Reveal, Img } from '../components/ui.jsx'
+import { SERVICES } from '../data/site.js'
 
-gsap.registerPlugin(ScrollTrigger)
+const EASE = [0.22, 1, 0.36, 1]
+const N = SERVICES.length
 
+// slide-in / slide-out depending on the direction (1 = next, -1 = previous)
+const slide = {
+  enter: (dir) => ({ opacity: 0, x: dir * 120 }),
+  center: { opacity: 1, x: 0 },
+  exit: (dir) => ({ opacity: 0, x: dir * -120 }),
+}
 
-/*
-  Pinned horizontal rail of service cards with HD Pexels photography
-  (responsive srcset up to 2200px wide) that zooms gently on hover.
-*/
-export default function ServicesShowcase() {
-  const root = useRef(null)
-  const track = useRef(null)
-  const wide = useMedia('(min-width: 1024px)')
-  const reduced = useReducedMotion()
-  const pinned = wide && !reduced
+// One HD photo per service. Ocean and warehousing photos are in public/images;
+// air is from Unsplash (free licence). If a photo can't load, the site's own photo is shown.
+const us = (id, w) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=85`
+const hd = (id, pos = 'center') => ({ src: us(id, 1600), srcSet: [900, 1600, 2400].map((w) => `${us(id, w)} ${w}w`).join(', '), pos })
+const local = (file, pos = 'center') => ({ src: `${import.meta.env.BASE_URL}images/${file}`, pos })
+const PHOTOS = {
+  'ocean-freight': local('svc-ocean.png'), // aerial view of a container ship (public/images/svc-ocean.png)
+  'air-freight': hd('photo-1787289434954-795edf0255b7'), // cargo airplane against a bright orange sky
+  warehousing: local('svc-warehouse.png', 'center 60%'), // forklift in a modern warehouse (public/images/svc-warehouse.png)
+}
 
-  useLayoutEffect(() => {
-    if (!pinned) return
-    const ctx = gsap.context(() => {
-      const dist = () => track.current.scrollWidth - window.innerWidth + 96
-      gsap.to(track.current, {
-        x: () => -dist(),
-        ease: 'none',
-        scrollTrigger: { trigger: root.current, start: 'top top', end: () => `+=${dist()}`, pin: true, scrub: 0.8, invalidateOnRefresh: true },
-      })
-    }, root)
-    return () => ctx.revert()
-  }, [pinned])
-
+function SlidePhoto({ slug, alt, fallback }) {
+  const p = PHOTOS[slug]
+  const [failed, setFailed] = useState(false)
+  if (!p || failed) return <Img image={fallback} className="h-[240px] sm:h-[340px] lg:h-[420px]" sizes="(min-width:1100px) 1060px, 100vw" />
   return (
-    <section ref={root} className="relative overflow-hidden bg-white py-20 lg:flex lg:h-screen lg:flex-col lg:justify-center lg:pb-6 lg:pt-24">
-      <div className="container-x flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-        <div>
-          <Reveal><span className="eyebrow">What we do</span></Reveal>
-          <MaskHeading className="mt-3 text-[clamp(1.9rem,min(3.4vw,6.4vh),3.6rem)] font-semibold leading-[1] tracking-[-0.01em]" lines={[<span key="t">Five freight services. <span className="muted-tail">One partner behind them.</span></span>]} />
-        </div>
-        <Reveal delay={0.15} className="flex items-center gap-6">
-          <Button to="/services" variant="ghost">All services</Button>
-        </Reveal>
-      </div>
-
-      <div
-        ref={track}
-        className={`mt-10 flex gap-4 px-5 sm:px-8 lg:mt-8 lg:w-max lg:px-12 ${pinned ? '' : 'snap-x snap-mandatory overflow-x-auto pb-4 [scrollbar-width:none]'}`}
-      >
-        {SERVICES.map((s, i) => <ServiceCard key={s.slug} s={s} i={i} />)}
-        <div className="flex h-[520px] w-[82vw] shrink-0 snap-start flex-col justify-between rounded-md bg-navy-900 p-8 text-white sm:w-[360px] lg:h-[calc(100vh-215px)] lg:min-h-[340px] lg:max-h-[680px] lg:w-[24vw]">
-          <REEFER.icon size={28} className="text-sky" />
-          <div>
-            <p className="text-sm text-sky">Also available</p>
-            <h3 className="mt-2 font-display text-3xl font-semibold text-white">{REEFER.title}</h3>
-            <p className="mt-3 text-white/70">{REEFER.short}</p>
-            <Link to="/quote?mode=reefer" className="mt-6 inline-flex items-center gap-2 font-medium text-sky hover:text-white">Request reefer rates <ArrowUpRight size={16} /></Link>
-          </div>
-        </div>
-      </div>
-    </section>
+    <img
+      src={p.src}
+      srcSet={p.srcSet}
+      sizes="(min-width:1100px) 1060px, 100vw"
+      alt={alt}
+      loading="lazy"
+      decoding="async"
+      onError={() => setFailed(true)}
+      style={{ objectPosition: p.pos }}
+      className="h-[240px] w-full object-cover sm:h-[340px] lg:h-[420px]"
+    />
   )
 }
 
-function ServiceCard({ s, i }) {
+function NavButton({ dir, onClick, className = '' }) {
+  const Icon = dir < 0 ? ArrowLeft : ArrowRight
   return (
-    <Link
-      to={`/services/${s.slug}`}
-      className="group relative block h-[520px] w-[82vw] shrink-0 snap-start overflow-hidden rounded-md bg-navy-900 transition-shadow duration-500 hover:shadow-[0_40px_80px_-35px_rgba(30,35,88,.6)] sm:w-[400px] lg:h-[calc(100vh-215px)] lg:min-h-[340px] lg:max-h-[680px] lg:w-[30vw] lg:max-w-[480px]"
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={dir < 0 ? 'Previous service' : 'Next service'}
+      className={`group grid size-14 place-items-center rounded-full border border-navy/15 bg-white text-navy shadow-[0_14px_30px_-14px_rgba(8,26,61,.45)] transition duration-300 hover:border-navy hover:bg-navy hover:text-white ${className}`}
     >
-      {/* full-height HD photograph */}
-      <Img
-        image={s.img}
-        className="absolute inset-0"
-        sizes="(min-width:1024px) 34vw, (min-width:640px) 420px, 82vw"
-        imgClassName="transition-transform duration-[1.6s] ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-110"
-      />
-      <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-navy-900/95 via-navy-900/25 to-transparent" />
-      <div aria-hidden className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-navy-900/35 to-transparent" />
-      <span className="absolute left-5 top-5 rounded-sm bg-white/90 px-2 py-0.5 font-display text-sm font-medium text-navy backdrop-blur">{String(i + 1).padStart(2, '0')} / 05</span>
-      <span className="absolute right-5 top-5 grid h-11 w-11 place-items-center rounded-full bg-white text-navy transition duration-500 group-hover:rotate-45 group-hover:bg-sky group-hover:text-white"><ArrowUpRight size={18} /></span>
-      <div className="absolute inset-x-0 bottom-0 p-6 sm:p-7">
-        <h3 className="font-display text-3xl font-semibold text-white sm:text-[2.1rem]">{s.title}</h3>
-        <p className="mt-2 line-clamp-2 max-w-sm text-white/80">{s.short}</p>
-        <span className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-sky">Learn more <span className="h-px w-8 bg-sky transition-all duration-500 group-hover:w-16" /></span>
+      <Icon size={22} className={`transition-transform duration-300 ${dir < 0 ? 'group-hover:-translate-x-0.5' : 'group-hover:translate-x-0.5'}`} />
+    </button>
+  )
+}
+
+export default function ServicesShowcase() {
+  const [[idx, dir], setState] = useState([0, 1])
+  const go = (d) => setState(([i]) => [(i + d + N) % N, d])
+  const s = SERVICES[idx]
+
+  // keyboard arrows move the slider when it has focus
+  const onKey = (e) => {
+    if (e.key === 'ArrowRight') go(1)
+    if (e.key === 'ArrowLeft') go(-1)
+  }
+
+  return (
+    <section className="relative overflow-hidden bg-white py-24 sm:py-32">
+      <div className="container-x">
+        {/* heading row */}
+        <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+          <div>
+            <Reveal><span className="eyebrow">What we do</span></Reveal>
+            <MaskHeading className="display-md mt-4 font-semibold text-navy" lines={['Three freight services.', 'One partner behind them.']} />
+          </div>
+          <Reveal delay={0.1} className="flex items-center gap-4">
+            <NavButton dir={-1} onClick={() => go(-1)} />
+            <NavButton dir={1} onClick={() => go(1)} />
+          </Reveal>
+        </div>
+
+        {/* slider */}
+        <motion.div
+          initial={{ opacity: 0, y: 60 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: '-80px' }}
+          transition={{ duration: 1, ease: EASE }}
+          className="relative mx-auto mt-12 max-w-[1100px]"
+          tabIndex={0}
+          onKeyDown={onKey}
+          role="region"
+          aria-roledescription="carousel"
+          aria-label="Our services"
+        >
+          <div className="relative overflow-hidden rounded-[32px] border border-navy/10 bg-white shadow-[0_40px_90px_-40px_rgba(8,26,61,.45)]">
+            <AnimatePresence initial={false} custom={dir} mode="popLayout">
+              <motion.article
+                key={s.slug}
+                custom={dir}
+                variants={slide}
+                initial="enter"
+                animate="center"
+                exit="exit"
+                transition={{ duration: 0.7, ease: EASE }}
+                drag="x"
+                dragConstraints={{ left: 0, right: 0 }}
+                dragElastic={0.15}
+                onDragEnd={(_, info) => {
+                  if (info.offset.x < -70) go(1)
+                  else if (info.offset.x > 70) go(-1)
+                }}
+                className="cursor-grab active:cursor-grabbing"
+              >
+                {/* 1. service name */}
+                <div className="flex flex-wrap items-center justify-between gap-4 px-6 pb-6 pt-7 sm:px-10 sm:pt-9">
+                  <div className="flex items-center gap-4">
+                    <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-sky to-[#0a6fb5] text-white shadow-[0_14px_30px_-12px_rgba(8,168,228,.8)]"><s.icon size={26} /></span>
+                    <div>
+                      <span className="text-sm font-medium text-sky-600">{s.tagline}</span>
+                      <h3 className="mt-0.5 font-display text-[clamp(1.9rem,4vw,3rem)] font-semibold leading-none text-navy">{s.title}</h3>
+                    </div>
+                  </div>
+                  {s.soon && (
+                    <span className="inline-flex items-center gap-2 rounded-full bg-sky px-4 py-2 text-sm font-semibold uppercase tracking-wider text-white shadow-[0_10px_24px_-10px_rgba(8,168,228,.9)]">
+                      <Clock3 size={15} /> Coming soon
+                    </span>
+                  )}
+                </div>
+
+                {/* 2. photo */}
+                <div className="relative mx-4 overflow-hidden rounded-[24px] sm:mx-6">
+                  <motion.div initial={{ scale: 1.15 }} animate={{ scale: 1 }} transition={{ duration: 1.6, ease: EASE }}>
+                    <SlidePhoto slug={s.slug} alt={s.title} fallback={s.img} />
+                  </motion.div>
+                  {s.soon && <div aria-hidden className="absolute inset-0 bg-navy/20" />}
+                </div>
+
+                {/* 3. content on navy */}
+                <div className="mx-4 mb-4 mt-4 grid gap-6 rounded-[24px] bg-gradient-to-br from-navy to-[#0b4a8f] px-6 pb-8 pt-7 sm:mx-6 sm:mb-6 sm:px-9 sm:pb-9 lg:grid-cols-12 lg:items-end">
+                  <div className="lg:col-span-8">
+                    <p className="max-w-2xl text-[16.5px] leading-relaxed text-white/85">{s.short}</p>
+                    {s.groups?.length > 0 && (
+                      <div className="mt-5 flex flex-wrap gap-2">
+                        {s.groups.slice(0, 4).map((g) => (
+                          <span key={g.h} className="rounded-full border border-white/15 bg-white/[0.06] px-3.5 py-1.5 text-sm font-medium text-white/90">{g.h}</span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                  <div className="flex flex-wrap gap-3 lg:col-span-4 lg:justify-end">
+                    {s.soon ? (
+                      <Link to="/contact" className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-[15px] font-semibold text-navy transition hover:bg-sky hover:text-white">Ask us about it <ArrowUpRight size={16} /></Link>
+                    ) : (
+                      <>
+                        <Link to={`/services/${s.slug}`} className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-[15px] font-semibold text-navy transition hover:bg-sky hover:text-white">Learn more <ArrowUpRight size={16} /></Link>
+                        <Link to="/quote" className="inline-flex items-center gap-2 rounded-full border border-white/30 px-6 py-3 text-[15px] font-semibold text-white transition hover:border-sky hover:text-sky">Get a quote</Link>
+                      </>
+                    )}
+                  </div>
+                </div>
+              </motion.article>
+            </AnimatePresence>
+          </div>
+
+          {/* side buttons beside the photo on wide screens */}
+          <NavButton dir={-1} onClick={() => go(-1)} className="absolute -left-7 top-1/2 hidden -translate-y-1/2 xl:grid" />
+          <NavButton dir={1} onClick={() => go(1)} className="absolute -right-7 top-1/2 hidden -translate-y-1/2 xl:grid" />
+
+        </motion.div>
       </div>
-    </Link>
+    </section>
   )
 }

@@ -121,7 +121,7 @@ export default function Hero3D() {
                 <Button to="/quote" variant="sky">Get a quote</Button>
                 <Button to="/services" variant="outlineLight" className="backdrop-blur-md">Explore our services</Button>
               </div>
-              <div className="mt-[clamp(1rem,3vh,2rem)] hidden flex-wrap gap-x-6 gap-y-2 border-t border-white/15 pt-[clamp(0.8rem,2vh,1.25rem)] text-[15px] font-semibold text-white/80 sm:flex">
+              <div className="mt-[clamp(1rem,3vh,2rem)] hidden flex-wrap gap-x-6 gap-y-2 border-t border-white/15 pt-[clamp(0.8rem,2vh,1.25rem)] text-[16px] font-semibold text-white/80 sm:flex">
                 {['Sea & air freight', 'FCL · LCL · Reefer', 'Mumbai HQ · Since 2021'].map((t) => (
                   <span key={t} className="flex items-center gap-2"><span className="h-2 w-2 rounded-full bg-sky" />{t}</span>
                 ))}
@@ -134,7 +134,7 @@ export default function Hero3D() {
         <div className="hc-2 invisible absolute inset-x-0 top-28 sm:top-32">
           <div className="container-x">
             <p className="max-w-3xl font-display text-[clamp(2rem,min(5vw,8vh),4.8rem)] font-semibold leading-[0.98] tracking-[-0.01em] text-white">
-              Ocean freight, LCL and FCL. <span className="text-white/50">On routes optimised for efficiency and cost.</span>
+              Ocean freight, LCL and FCL. <span>On routes optimised for efficiency and cost.</span>
             </p>
           </div>
         </div>
@@ -159,7 +159,7 @@ export default function Hero3D() {
 
         {/* scroll progress line + hint (no bar) */}
         <div className="hc-bar absolute bottom-0 left-0 h-[2px] w-full origin-left bg-sky" />
-        <span className="hc-hint pointer-events-none absolute bottom-5 right-6 flex items-center gap-2 text-[13px] font-medium text-white drop-shadow sm:right-10">
+        <span className="hc-hint pointer-events-none absolute bottom-5 right-6 flex items-center gap-2 text-[14px] font-medium text-white drop-shadow sm:right-10">
         </span>
       </div>
     </section>

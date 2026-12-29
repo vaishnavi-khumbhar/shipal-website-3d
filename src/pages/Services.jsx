@@ -1,17 +1,114 @@
+import { useRef } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowUpRight } from 'lucide-react'
-import { Seo, PageHero, Reveal, Img, TiltCard, CtaBand, Button } from '../components/ui.jsx'
+import { motion, useScroll, useTransform, useReducedMotion } from 'framer-motion'
+import { ArrowUpRight, Clock, Check, Ship, Plane, Warehouse, Globe2, FileCheck2, Truck, Snowflake, ShieldCheck } from 'lucide-react'
+import { Seo, PageHero, Reveal, MaskHeading, Img, CtaBand, Button } from '../components/ui.jsx'
 import { SERVICES, REEFER, IMG } from '../data/site.js'
 import { GuideSection } from '../sections/GuideFaq.jsx'
+import { useIsMobile } from '../hooks/useMedia.js'
+import ServicePhoto from '../components/ServicePhoto.jsx'
 
 const HERO_IMG = { k: 'portAerial', px: 13025947, alt: 'Shipping port with stacked containers and cranes under a blue sky' }
+const ease = [0.22, 1, 0.36, 1]
+
+const MODE_ICON = { 'ocean-freight': Ship, 'air-freight': Plane, warehousing: Warehouse }
+
+/* One service as a large card. Cards stack on scroll: each one pins near the top
+   and gently shrinks as the next slides over it. */
+function ServiceCard({ s, i, total }) {
+  const ref = useRef(null)
+  const reducedMotion = useReducedMotion()
+  const mobile = useIsMobile()
+  const reduced = reducedMotion || mobile // no stacking effect on phones
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] })
+  const scale = useTransform(scrollYProgress, [0, 1], [1, i === total - 1 ? 1 : 0.92])
+  const dim = useTransform(scrollYProgress, [0, 1], [0, i === total - 1 ? 0 : 0.35])
+  const Icon = MODE_ICON[s.slug] || s.icon
+  const soon = s.soon
+  const points = s.groups[0]?.items.slice(0, 4).map(([t]) => t.split(' — ')[0]) || []
+
+  const body = (
+    <motion.article
+      style={reduced ? {} : { scale }}
+      className="group relative grid origin-top overflow-hidden rounded-[28px] bg-white shadow-[0_50px_100px_-50px_rgba(8,26,61,.55)] ring-1 ring-navy/10 lg:grid-cols-12"
+    >
+      {/* photo */}
+      <div className={`relative min-h-[260px] overflow-hidden sm:min-h-[340px] lg:col-span-7 lg:min-h-[480px] ${i % 2 ? 'lg:order-2' : ''}`}>
+        <ServicePhoto s={s} sizes="(min-width:1024px) 55vw, 100vw" className={soon ? 'saturate-[.85]' : ''} imgClassName="transition-transform duration-[1.6s] ease-out group-hover:scale-110" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#061a3d]/70 via-[#061a3d]/10 to-transparent" />
+        {/* light sweep */}
+        <div aria-hidden className="pointer-events-none absolute inset-y-0 -left-1/3 w-1/3 animate-[topbar-shine_9s_ease-in-out_infinite] bg-gradient-to-r from-transparent via-white/15 to-transparent" />
+        <div className="absolute left-5 top-5 flex items-center gap-2 sm:left-7 sm:top-7">
+          <span className="grid h-12 w-12 place-items-center rounded-2xl bg-white/90 text-navy shadow-lg backdrop-blur"><Icon size={22} /></span>
+          {soon && (
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-400 px-3.5 py-1.5 text-sm font-bold uppercase tracking-wider text-navy shadow-lg">
+              <Clock size={14} /> Coming soon
+            </span>
+          )}
+        </div>
+        <p className="absolute bottom-5 left-5 font-display text-[clamp(1.4rem,2.4vw,2rem)] font-bold text-white sm:bottom-7 sm:left-7">{s.tagline || s.title}</p>
+      </div>
+
+      {/* content */}
+      <div className="relative flex flex-col justify-center overflow-hidden bg-gradient-to-br from-[#061a3d] via-navy to-[#0b3a78] p-8 text-white sm:p-10 lg:col-span-5 lg:p-12">
+        <div aria-hidden className="absolute -right-16 -top-16 h-56 w-56 rounded-full bg-sky/25 blur-3xl" />
+        <div aria-hidden className="absolute inset-0 opacity-[0.06] [background-image:radial-gradient(white_1px,transparent_1px)] [background-size:20px_20px]" />
+        <h2 className="relative font-display text-[clamp(2rem,3.4vw,3rem)] font-bold leading-tight !text-white">{s.title}</h2>
+        <span aria-hidden className="relative mt-4 block h-[3px] w-14 rounded-full bg-sky transition-all duration-500 group-hover:w-28" />
+        <p className="relative mt-5 text-[17px] leading-relaxed text-white/85">{s.short}</p>
+        {soon ? (
+          <p className="relative mt-6 rounded-2xl bg-white/10 p-4 text-[15px] leading-relaxed text-white/85 ring-1 ring-white/15">
+            We’re setting up our warehousing service. Ask our team to be the first to know when it opens.
+          </p>
+        ) : (
+          <ul className="relative mt-6 grid gap-2.5">
+            {points.map((t) => (
+              <li key={t} className="flex items-start gap-2.5 text-[15.5px] text-white/90">
+                <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-sky/20 text-sky"><Check size={12} strokeWidth={3} /></span>{t}
+              </li>
+            ))}
+          </ul>
+        )}
+        <span className={`relative mt-8 inline-flex w-fit items-center gap-2 rounded-full px-6 py-3 font-semibold transition duration-300 ${soon ? 'bg-white/10 text-white ring-1 ring-white/25 group-hover:bg-white group-hover:text-navy' : 'bg-sky text-white group-hover:bg-white group-hover:text-navy'}`}>
+          {soon ? 'Enquire now' : 'Explore service'}
+          <ArrowUpRight size={18} className="transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+        </span>
+      </div>
+
+      {/* dims slightly as the next card covers it */}
+      {!reduced && <motion.div aria-hidden style={{ opacity: dim }} className="pointer-events-none absolute inset-0 bg-[#061a3d]" />}
+    </motion.article>
+  )
+
+  return (
+    <div ref={ref} className="lg:sticky" style={{ top: `calc(110px + ${i * 22}px)` }}>
+      <motion.div
+        initial={{ opacity: 0, y: 80 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, margin: '-80px' }}
+        transition={{ duration: 1, ease }}
+      >
+        <Link to={soon ? '/contact' : `/services/${s.slug}`} className="block" aria-label={soon ? `${s.title} — coming soon, enquire now` : `Explore ${s.title}`}>
+          {body}
+        </Link>
+      </motion.div>
+    </div>
+  )
+}
+
+const WHY = [
+  [Globe2, 'Global network', 'Partners across Asia, Europe and the USA.'],
+  [FileCheck2, 'Paperwork handled', 'Bills of lading, airway bills and documents.'],
+  [Truck, 'Door to door', 'Pickup at origin, delivery to your door.'],
+  [ShieldCheck, 'Cargo cared for', 'Careful handling from booking to arrival.'],
+]
 
 export default function Services() {
   return (
     <>
       <Seo
-        title="Logistics Services | Ocean, Air, Customs & Warehousing – Shipal"
-        description="Explore Shipal's logistics services: ocean freight (LCL/FCL), air freight, custom clearance, warehousing and reefer solutions from India."
+        title="Logistics Services | Ocean Freight, Air Freight & Warehousing – Shipal"
+        description="Explore Shipal's logistics services: ocean freight (LCL/FCL), air freight and reefer solutions from India. Warehousing coming soon."
         path="/services"
       />
       <PageHero
@@ -20,56 +117,79 @@ export default function Services() {
         muted="One partner."
         intro="Shipal Line India coordinates and ships goods from one place to another on behalf of shippers. Choose a single service or combine them into one end-to-end movement."
         image={HERO_IMG}
-        chips={['Ocean', 'Air', 'Customs', 'Warehousing']}
+        chips={['Ocean freight', 'Air freight', 'Warehousing · Soon']}
       >
         <Button to="/quote">Get a quote</Button>
       </PageHero>
 
-      <section className="relative">
-        <div className="container-x space-y-6 py-16 sm:space-y-10 sm:py-24">
-        {SERVICES.map((s, i) => (
-          <Reveal key={s.slug}>
-            <Link to={`/services/${s.slug}`} className="group block">
-              <TiltCard max={6} className="rounded-2xl">
-                <article className={`grid overflow-hidden rounded-2xl border border-navy/8 bg-white transition-shadow duration-500 hover:shadow-[0_40px_80px_-40px_rgba(30,35,88,.45)] md:grid-cols-2 ${i % 2 ? 'md:[&>*:first-child]:order-2' : ''}`}>
-                  <div className="relative min-h-[280px] overflow-hidden md:min-h-[420px]">
-                    <Img image={s.img} className="absolute inset-0" sizes="(min-width:768px) 50vw, 100vw" imgClassName="transition-transform duration-[1.4s] ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-110" />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#061a3d]/60 via-transparent to-transparent" />
-                  </div>
-                  <div className="flex flex-col justify-between gap-10 p-8 sm:p-12">
-                    <div className="flex items-start justify-between">
-                      <span className="grid h-14 w-14 place-items-center rounded-md bg-sky-50 text-sky-600 transition-colors duration-500 group-hover:bg-sky group-hover:text-white"><s.icon size={26} /></span>
-                      <span className="grid h-12 w-12 place-items-center rounded-full bg-navy text-white transition-colors duration-500 group-hover:bg-sky"><ArrowUpRight size={20} /></span>
-                    </div>
-                    <div>
-                      <h2 className="display-md">{s.title}</h2>
-                      <p className="mt-4 max-w-md text-lg text-slate">{s.short}</p>
-                      <ul className="mt-6 flex flex-wrap gap-2">
-                        {s.groups[0].items.slice(0, 3).map(([t]) => (
-                          <li key={t} className="rounded-full bg-mist px-3 py-1.5 text-sm text-navy">{t.split(' — ')[0]}</li>
-                        ))}
-                      </ul>
-                      <span className="mt-8 inline-flex items-center gap-2 font-medium text-sky-600">Learn more <span className="h-px w-8 bg-sky transition-all duration-500 group-hover:w-16" /></span>
-                    </div>
-                  </div>
-                </article>
-              </TiltCard>
-            </Link>
-          </Reveal>
-        ))}
+      {/* Intro to the services */}
+      <section className="container-x pt-24 sm:pt-32">
+        <div className="max-w-3xl">
+          <Reveal><span className="eyebrow">What we do</span></Reveal>
+          <MaskHeading className="display-lg mt-5" lines={['Our services']} />
+          <motion.span aria-hidden initial={{ scaleX: 0 }} whileInView={{ scaleX: 1 }} viewport={{ once: true }} transition={{ duration: 1.1, ease, delay: 0.3 }} className="mt-6 block h-[4px] w-24 origin-left rounded-full bg-gradient-to-r from-navy to-sky" />
+          <Reveal delay={0.1}><p className="lead mt-6">Sea and air freight from India to the world, with warehousing on the way. Scroll to explore each service.</p></Reveal>
+        </div>
+      </section>
 
+      {/* Stacking service cards */}
+      <section className="container-x relative pb-10 pt-12">
+        <div className="space-y-10 sm:space-y-16">
+          {SERVICES.map((s, i) => <ServiceCard key={s.slug} s={s} i={i} total={SERVICES.length} />)}
+        </div>
+      </section>
+
+      {/* Why ship with us */}
+      <section className="container-x py-20 sm:py-28">
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {WHY.map(([I, t, d], i) => (
+            <motion.div
+              key={t}
+              initial={{ opacity: 0, y: 50 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: '-60px' }}
+              transition={{ duration: 0.9, ease, delay: i * 0.1 }}
+              className="group relative overflow-hidden rounded-3xl bg-white p-7 ring-1 ring-navy/10 transition duration-500 hover:-translate-y-1.5 hover:shadow-[0_30px_60px_-35px_rgba(8,26,61,.5)]"
+            >
+              <span aria-hidden className="absolute inset-0 origin-bottom scale-y-0 bg-gradient-to-t from-[#061a3d] via-navy to-[#1f3f86] transition-transform duration-500 ease-out group-hover:scale-y-100" />
+              <span className="relative grid h-14 w-14 place-items-center rounded-2xl bg-sky-50 text-sky-600 transition duration-500 group-hover:bg-white/10 group-hover:text-sky"><I size={24} /></span>
+              <h3 className="relative mt-6 font-display text-xl font-semibold text-navy transition duration-500 group-hover:text-white">{t}</h3>
+              <p className="relative mt-2 text-slate transition duration-500 group-hover:text-white/80">{d}</p>
+            </motion.div>
+          ))}
+        </div>
+      </section>
+
+      {/* Reefer */}
+      <section className="container-x pb-6">
         <Reveal>
-          <div className="grid overflow-hidden rounded-md bg-navy-900 text-white md:grid-cols-2">
-            <div className="flex flex-col justify-center p-8 sm:p-12">
-              <span className="grid h-14 w-14 place-items-center rounded-md bg-white/10 text-sky"><REEFER.icon size={26} /></span>
-              <h2 className="display-md mt-8 text-white">{REEFER.title}</h2>
-              <p className="mt-4 max-w-md text-lg text-white/70">{REEFER.short}</p>
+          <div className="group relative grid overflow-hidden rounded-[28px] bg-gradient-to-br from-[#061a3d] via-navy to-[#0b3a78] text-white shadow-[0_50px_100px_-50px_rgba(8,26,61,.6)] md:grid-cols-2">
+            {/* falling snow */}
+            <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
+              {[8, 18, 27, 36, 44, 55, 63, 72, 81, 90].map((x, k) => (
+                <motion.span
+                  key={x}
+                  className="absolute -top-6 text-sky/40"
+                  style={{ left: `${x}%` }}
+                  animate={{ y: ['0%', '1200%'], rotate: [0, 180] }}
+                  transition={{ duration: 9 + (k % 4) * 2, repeat: Infinity, ease: 'linear', delay: k * 0.8 }}
+                >
+                  <Snowflake size={10 + (k % 3) * 5} />
+                </motion.span>
+              ))}
+            </div>
+            <div className="relative flex flex-col justify-center p-8 sm:p-12">
+              <span className="grid h-14 w-14 place-items-center rounded-2xl bg-sky text-white shadow-[0_14px_30px_-10px_rgba(8,168,228,.8)]"><REEFER.icon size={26} /></span>
+              <h2 className="mt-7 font-display text-[clamp(2rem,3.4vw,3rem)] font-bold leading-tight !text-white">{REEFER.title}</h2>
+              <span aria-hidden className="mt-4 block h-[3px] w-14 rounded-full bg-sky transition-all duration-500 group-hover:w-28" />
+              <p className="mt-5 max-w-md text-[17px] leading-relaxed text-white/85">{REEFER.short}</p>
               <div className="mt-8"><Button to="/quote?mode=reefer" variant="sky">Request reefer rates</Button></div>
             </div>
-            <Img image={REEFER.img} className="min-h-[300px]" sizes="(min-width:768px) 50vw, 100vw" />
+            <div className="relative min-h-[300px] overflow-hidden">
+              <Img image={REEFER.img} className="absolute inset-0" sizes="(min-width:768px) 50vw, 100vw" imgClassName="transition-transform duration-[1.6s] ease-out group-hover:scale-110" />
+            </div>
           </div>
         </Reveal>
-        </div>
       </section>
 
       <GuideSection />

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { HeroSlide, HeroLine } from '../components/HeroMotion.jsx';
 import { Link, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
@@ -10,7 +11,7 @@ import { company } from '../data/content.js';
 import { STATS, pexelsUrl, imageByKey } from '../data/site.js';
 import { SEA_PORTS, AIRPORTS, AIR_CARGO_TYPES } from '../data/ports.js';
 import PlaceInput from '../components/PlaceInput.jsx';
-import { Seo, Reveal, Video, Counter, ScaleImage, breadcrumbLd, ease } from '../components/ui';
+import { Seo, Video, Counter, ScaleImage, breadcrumbLd, ease } from '../components/ui';
 
 const BASE = import.meta.env.BASE_URL;
 // Hero background: HD port photo from Pexels (local copy underneath if Pexels can't load).
@@ -38,7 +39,7 @@ const toFormContainer = ({ size, type }) => ({
 
 function Chip({ on, children, ...p }) {
   return (
-    <button type="button" aria-pressed={on} {...p} className={`inline-flex min-h-9 items-center gap-1.5 rounded-lg border px-3 text-[13px] font-semibold transition ${on ? 'border-sky bg-sky-50 text-sky-600' : 'border-line bg-white text-navy hover:border-sky/50'}`}>
+    <button type="button" aria-pressed={on} {...p} className={`inline-flex min-h-9 items-center gap-1.5 rounded-lg border px-3 text-[14px] font-semibold transition ${on ? 'border-sky bg-sky-50 text-sky-600' : 'border-line bg-white text-navy hover:border-sky/50'}`}>
       {on && <Check size={14} />}{children}
     </button>
   );
@@ -69,7 +70,7 @@ function ContainerPicker({ groups, setGroups }) {
     <div ref={ref} className="relative">
       <button type="button" onClick={() => { setDraft(groups); setOpen((o) => !o); }} aria-expanded={open} className="field flex min-h-[58px] items-center gap-3 text-left">
         <Container size={17} className="shrink-0 text-sky-600" />
-        <span className="min-w-0 flex-1"><span className="block text-[11px] font-medium text-slate">Containers</span><span className="block truncate font-medium text-ink">{summary}</span></span>
+        <span className="min-w-0 flex-1"><span className="block text-[12px] font-medium text-slate">Containers</span><span className="block truncate font-medium text-ink">{summary}</span></span>
         <ChevronDown size={17} className={`shrink-0 text-slate transition ${open ? 'rotate-180' : ''}`} />
       </button>
       <AnimatePresence>
@@ -119,7 +120,7 @@ function PackagePicker({ pack, setPack }) {
     <div ref={ref} className="relative">
       <button type="button" onClick={() => { setD(pack); setOpen((o) => !o); }} aria-expanded={open} className="field flex min-h-[58px] items-center gap-3 text-left">
         <Package size={17} className="shrink-0 text-sky-600" />
-        <span className="min-w-0 flex-1"><span className="block text-[11px] font-medium text-slate">Packages</span><span className="block truncate font-medium text-ink">{summary}</span></span>
+        <span className="min-w-0 flex-1"><span className="block text-[12px] font-medium text-slate">Packages</span><span className="block truncate font-medium text-ink">{summary}</span></span>
         <ChevronDown size={17} className={`shrink-0 text-slate transition ${open ? 'rotate-180' : ''}`} />
       </button>
       <AnimatePresence>
@@ -224,18 +225,19 @@ export default function Tracking() {
         }}
       >
         <div className="container-x relative">
-          <Reveal>
+          <HeroSlide from="left" delay={0.05}>
             <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-sm"><Link to="/" className="text-slate hover:text-navy">Home</Link><span className="text-slate/50">/</span><span className="eyebrow">Cargo Tracking</span></nav>
-          </Reveal>
-          <Reveal delay={0.1}><p className="mt-6 text-sm font-semibold uppercase tracking-[0.2em] text-sky-600">Track your cargo</p></Reveal>
-          <Reveal delay={0.15}><h1 className="mt-2 max-w-4xl font-display text-4xl font-bold leading-tight text-navy sm:text-5xl lg:text-6xl">Track Shipments — <span className="text-sky-600">Sea &amp; Air</span></h1></Reveal>
-          <Reveal delay={0.2}><p className="lead mt-4 max-w-3xl">Search by container, Bill of Lading, air waybill or Shipal reference number — or plan your next shipment and get a quote.</p></Reveal>
+          </HeroSlide>
+          <HeroSlide from="left" delay={0.15}><p className="mt-6 text-sm font-semibold uppercase tracking-[0.2em] text-sky-600">Track your cargo</p></HeroSlide>
+          <HeroSlide from="left" delay={0.3}><h1 className="mt-2 max-w-4xl font-display text-4xl font-bold leading-tight text-navy sm:text-5xl lg:text-6xl">Track Shipments — <span className="text-sky-600">Sea &amp; Air</span></h1></HeroSlide>
+          <HeroLine delay={0.8} className="mt-5" />
+          <HeroSlide from="left" delay={0.45}><p className="lead mt-5 max-w-3xl">Search by container, Bill of Lading, air waybill or Shipal reference number — or plan your next shipment and get a quote.</p></HeroSlide>
 
           {/* tabs sitting on the card's top edge */}
-          <Reveal delay={0.3} className="relative z-20 mt-12">
+          <HeroSlide from="up" delay={0.6} duration={1.2} className="relative z-20 mt-12">
             <div role="tablist" aria-label="What would you like to do?" className="absolute left-1/2 top-0 z-20 flex -translate-x-1/2 -translate-y-1/2 gap-1 rounded-full bg-white p-1.5 shadow-[0_14px_40px_-16px_rgba(8,26,61,.4)] ring-1 ring-navy/5">
               {[['track', 'Track Shipment', PackageSearch], ['quote', 'Get Freight Quote', ShipIcon]].map(([v, l, I]) => (
-                <button key={v} type="button" role="tab" aria-selected={tab === v} onClick={() => setTab(v)} className={`relative inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-full px-4 text-sm font-semibold transition sm:px-6 sm:text-[15px] ${tab === v ? 'text-navy' : 'text-slate hover:text-navy'}`}>
+                <button key={v} type="button" role="tab" aria-selected={tab === v} onClick={() => setTab(v)} className={`relative inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-full px-4 text-sm font-semibold transition sm:px-6 sm:text-[16px] ${tab === v ? 'text-navy' : 'text-slate hover:text-navy'}`}>
                   {tab === v && <motion.span layoutId="trk-tab" className="absolute inset-0 rounded-full bg-sky-50 ring-1 ring-sky/25" transition={{ type: 'spring', stiffness: 400, damping: 34 }} />}
                   <I size={16} className="relative text-sky-600" /><span className="relative">{l}</span>
                 </button>
@@ -254,7 +256,7 @@ export default function Tracking() {
                       <label htmlFor="trk" className="sr-only">{by.label}</label>
                       <div className="relative flex-1">
                         <PackageSearch className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-sky-600" />
-                        <input id="trk" value={id} onChange={(e) => { setId(e.target.value); if (state.s === 'invalid') setState({ s: 'idle' }); }} placeholder={by.ph} autoComplete="off" className={`field min-h-[58px] !pl-12 text-[17px] ${state.s === 'invalid' ? 'field-error' : ''}`} />
+                        <input id="trk" value={id} onChange={(e) => { setId(e.target.value); if (state.s === 'invalid') setState({ s: 'idle' }); }} placeholder={by.ph} autoComplete="off" className={`field min-h-[58px] !pl-12 text-[18px] ${state.s === 'invalid' ? 'field-error' : ''}`} />
                       </div>
                       <button disabled={state.s === 'loading'} className="inline-flex min-h-[58px] items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-navy to-sky-600 px-9 font-semibold text-white shadow-[0_14px_30px_-12px_rgba(8,120,200,.8)] transition hover:brightness-110 disabled:opacity-70">
                         {state.s === 'loading' ? <Loader2 className="size-5 animate-spin" /> : <Search className="size-5" />}Track
@@ -269,7 +271,7 @@ export default function Tracking() {
                 )}
               </AnimatePresence>
             </div>
-          </Reveal>
+          </HeroSlide>
         </div>
 
         {/* stats strip */}
@@ -279,7 +281,7 @@ export default function Tracking() {
               <div key={s.l} className="text-center">
                 <dt className="sr-only">{s.l}</dt>
                 <dd className="font-display text-3xl font-bold text-navy sm:text-4xl"><Counter to={s.n} suffix={s.suffix} className="bg-gradient-to-r from-navy to-sky-600 bg-clip-text text-transparent" /></dd>
-                <dd className="mt-1 text-sm text-slate sm:text-[15px]">{s.l}</dd>
+                <dd className="mt-1 text-sm text-slate sm:text-[16px]">{s.l}</dd>
               </div>
             ))}
           </dl>
@@ -326,7 +328,7 @@ export default function Tracking() {
                     <div className="mt-7 flex flex-wrap gap-3">
                       <a href={`mailto:${company.email}?subject=${encodeURIComponent(`Cargo status – ${by.label}: ${id}`)}`} className="inline-flex min-h-12 items-center gap-2 rounded-full btn-logo px-6 font-semibold text-white shadow-glow"><Mail className="size-4" />Email for status</a>
                       <a href={`https://wa.me/${company.whatsapp}?text=${encodeURIComponent(`Hello Shipal, please share the status of ${by.label}: ${id}`)}`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center gap-2 rounded-full btn-logo px-6 font-semibold text-white">WhatsApp us</a>
-                      <a href="tel:+912244553345" className="inline-flex min-h-12 items-center gap-2 rounded-full border border-line px-6 font-semibold text-navy"><Phone className="size-4" />+022-44553345</a>
+                      <a href="tel:+919833858509" className="inline-flex min-h-12 items-center gap-2 rounded-full border border-line px-6 font-semibold text-navy"><Phone className="size-4" />+91 9833858509</a>
                     </div>
                   </div>
                   <Video k="takeoff" className="aspect-[4/3] h-full lg:aspect-auto" />

@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion, useInView, useMotionValue, useSpring, useTransform } from 'framer-motion'
-import { ArrowUpRight } from 'lucide-react'
-import { img as imgUrl, imgSet, video as videoUrl, imageByKey, pexelsUrl, pexelsSet } from '../data/site.js'
+import { ArrowUpRight, Mail } from 'lucide-react'
+import { WhatsAppIcon } from './Social.jsx'
+import { img as imgUrl, imgSet, video as videoUrl, imageByKey, pexelsUrl, pexelsSet, COMPANY } from '../data/site.js'
 
 /* Page-level SEO: React 19 hoists <title>/<meta>/<link> into <head>. */
 export function Seo({ title, description, path = '/', jsonLd }) {
@@ -75,7 +76,7 @@ export function Button({ to, href, children, variant = 'primary', className = ''
       </span>
     </>
   )
-  const cls = `group relative inline-flex shrink-0 items-center gap-3 whitespace-nowrap overflow-hidden rounded-full py-2.5 pl-6 pr-2.5 text-[15px] font-medium transition-all duration-300 active:scale-[.98] ${styles} ${className}`
+  const cls = `group relative inline-flex shrink-0 items-center gap-3 whitespace-nowrap overflow-hidden rounded-full py-2.5 pl-6 pr-2.5 text-[16px] font-medium transition-all duration-300 active:scale-[.98] ${styles} ${className}`
   if (to) return <Link to={to} className={cls} {...rest}>{inner}</Link>
   if (href) return <a href={href} className={cls} {...rest}>{inner}</a>
   return <button className={cls} {...rest}>{inner}</button>
@@ -270,7 +271,7 @@ export function ScaleImage({ image, chips, steps, className = '' }) {
                         <Icon size={15} />
                         {i === steps.length - 1 && <span className="absolute inset-0 animate-ping rounded-full bg-sky/40" />}
                       </span>
-                      <span className="text-[10px] font-semibold leading-tight text-navy sm:text-sm">{label}</span>
+                      <span className="text-[11px] font-semibold leading-tight text-navy sm:text-sm">{label}</span>
                     </motion.li>
                   ))}
                 </ol>
@@ -302,19 +303,67 @@ export function ScaleImage({ image, chips, steps, className = '' }) {
 }
 
 export function CtaBand({ title = 'We invite you to be our customer.', muted = 'Tell us what you’re moving.', image }) {
+  const contacts = [
+    { href: `mailto:${COMPANY.email}`, label: COMPANY.email, Icon: ({ className }) => <Mail size={15} className={className} /> },
+    { href: COMPANY.whatsapp, label: 'WhatsApp', Icon: WhatsAppIcon, ext: true, green: true },
+  ]
   return (
     <section className="container-x py-20 sm:py-28">
-      <div className="relative overflow-hidden rounded-md bg-navy-900 grain">
-        {image && <Img image={image} className="absolute inset-0 !bg-transparent" imgClassName="opacity-45" overlay={false} />}
-        <div className="absolute inset-0 bg-gradient-to-r from-navy-900 via-navy-900/85 to-navy-900/20" />
-        <div className="relative px-7 py-16 sm:px-14 sm:py-24">
-          <MaskHeading className="display-lg max-w-3xl text-white" lines={[title, <span key="m" className="text-white/40">{muted}</span>]} />
-          <Reveal delay={0.2} className="mt-10 flex flex-wrap gap-3">
-            <Button to="/quote" variant="sky">Get a quote</Button>
-            <Button to="/contact" variant="outlineLight">Contact us</Button>
-          </Reveal>
+      <motion.div
+        initial={{ opacity: 0, y: 60, scale: 0.97 }}
+        whileInView={{ opacity: 1, y: 0, scale: 1 }}
+        viewport={{ once: true, margin: '-80px' }}
+        transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }}
+        className="relative overflow-hidden rounded-[32px] bg-gradient-to-br from-navy via-[#26306f] to-[#0b4a8f] shadow-[0_40px_90px_-40px_rgba(8,26,61,.7)]"
+      >
+        {/* photo on the right, slowly zooming, fading into the colour on the left */}
+        {image && (
+          <motion.div className="absolute inset-y-0 right-0 w-full [mask-image:linear-gradient(90deg,transparent,black_45%)] lg:w-[65%]" animate={{ scale: [1, 1.08, 1] }} transition={{ duration: 20, repeat: Infinity, ease: 'easeInOut' }}>
+            <Img image={image} className="h-full w-full !bg-transparent" imgClassName="opacity-70" overlay={false} />
+          </motion.div>
+        )}
+        <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-navy via-navy/70 to-navy/0 lg:via-navy/40" />
+        <div aria-hidden className="absolute -left-24 -top-24 size-80 rounded-full bg-sky/30 blur-[100px]" />
+        {/* dotted grid on the left */}
+        <div aria-hidden className="absolute inset-0 opacity-40 [mask-image:linear-gradient(90deg,black,transparent_60%)]" style={{ backgroundImage: 'radial-gradient(rgba(255,255,255,.25) 1.2px, transparent 1.2px)', backgroundSize: '24px 24px' }} />
+
+        <div className="relative grid gap-10 px-7 py-14 sm:px-12 sm:py-20 lg:grid-cols-12 lg:items-center">
+          <div className="lg:col-span-7">
+            <Reveal><span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-sm font-semibold text-white backdrop-blur-md"><span className="size-2 rounded-full bg-sky" /> Let’s ship together</span></Reveal>
+            <MaskHeading className="display-md mt-6 max-w-2xl font-semibold text-white" lines={[title, <span key="m">{muted}</span>]} />
+            <Reveal delay={0.15} className="mt-9 flex flex-wrap gap-3">
+              <Button to="/quote" variant="sky">Get a quote</Button>
+              <Button to="/contact" variant="outlineLight">Contact us</Button>
+            </Reveal>
+            <Reveal delay={0.25} className="mt-8 flex flex-wrap gap-2.5">
+              {contacts.map(({ href, label, Icon, ext, green }) => (
+                <a key={label} href={href} {...(ext ? { target: '_blank', rel: 'noopener noreferrer' } : {})} className="group inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.07] px-4 py-2 text-[14.5px] font-medium text-white/90 backdrop-blur-md transition hover:border-sky hover:bg-sky hover:text-white">
+                  <Icon className={`size-[15px] transition group-hover:text-white ${green ? 'text-[#25D366]' : 'text-sky'}`} /> {label}
+                </a>
+              ))}
+            </Reveal>
+          </div>
+
+          {/* floating info card */}
+          <div className="hidden lg:col-span-5 lg:flex lg:justify-end">
+            <motion.div
+              initial={{ opacity: 0, x: 40 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.9, delay: 0.4, ease: [0.22, 1, 0.36, 1] }}
+            >
+              <motion.div animate={{ y: [0, -10, 0] }} transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }} className="w-[280px] rounded-3xl border border-white/20 bg-white/10 p-6 text-white shadow-[0_30px_60px_-25px_rgba(0,0,0,.5)] backdrop-blur-xl">
+                <span className="flex items-center gap-2 text-sm font-medium text-white/80">
+                  <span className="relative flex size-2.5"><span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-75" /><span className="relative inline-flex size-2.5 rounded-full bg-emerald-400" /></span>
+                  Our team is available
+                </span>
+                <p className="mt-3 font-display text-2xl font-semibold leading-tight">Quick quotes for sea &amp; air freight</p>
+                <p className="mt-2 text-[14.5px] text-white/75">{COMPANY.hours}</p>
+              </motion.div>
+            </motion.div>
+          </div>
         </div>
-      </div>
+      </motion.div>
     </section>
   )
 }

@@ -12,7 +12,7 @@ export default function GlobalReach() {
       <div className="container-x relative grid items-center gap-10 lg:grid-cols-12">
         <div className="lg:col-span-5">
           <Reveal><span className="eyebrow !text-sky">Global logistics</span></Reveal>
-          <MaskHeading className="display-lg mt-5 text-white" lines={['Enabling cargo', <span key="m" className="text-white/40">worldwide.</span>]} />
+          <MaskHeading className="display-lg mt-5 text-white" lines={['Enabling cargo', <span key="m">worldwide.</span>]} />
           <Reveal delay={0.1}>
             <p className="mt-6 max-w-md text-lg text-white/65">
               From our corporate office in Mumbai and branches in Delhi-NCR, Chennai and Bangkok, we move goods to and from India by sea and air.

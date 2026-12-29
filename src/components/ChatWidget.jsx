@@ -88,7 +88,7 @@ export default function ChatWidget() {
         role: 'assistant', local: true,
         content: hits.length
           ? hits[0].a
-          : `I couldn't find that in Shipal's verified information. Our team can help directly — email ${company.email} or call +022-44553345 (Mon–Sat, 9:45 AM – 6:30 PM).`,
+          : `I couldn't find that in Shipal's verified information. Our team can help directly — email ${company.email} or call +91 9833858509 (Mon–Sat, 9:45 AM – 6:30 PM).`,
         link: wantsQuote ? '/quote' : hits.find((h) => h.link)?.link,
       }]);
     } finally { setBusy(false); }
@@ -103,7 +103,7 @@ export default function ChatWidget() {
         className="fixed bottom-4 right-4 z-[60] grid place-items-center rounded-full bg-brand text-white shadow-glow transition hover:scale-105 sm:bottom-6 sm:right-6"
         style={{ width: 60, height: 60 }}
       >
-        {!open && <span className="absolute -right-1 -top-1 rounded-full bg-white px-1.5 py-0.5 text-[10px] font-bold leading-none text-navy shadow ring-1 ring-navy/10" aria-hidden>AI</span>}
+        {!open && <span className="absolute -right-1 -top-1 rounded-full bg-white px-1.5 py-0.5 text-[11px] font-bold leading-none text-navy shadow ring-1 ring-navy/10" aria-hidden>AI</span>}
         <AnimatePresence mode="wait" initial={false}>
           <motion.span key={open ? 'x' : 'c'} initial={{ rotate: -90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: 90, opacity: 0 }} transition={{ duration: 0.25 }}>
             {open ? <X className="size-6" /> : <Bot className="size-7" />}
@@ -139,7 +139,7 @@ export default function ChatWidget() {
             <div ref={listRef} className="flex-1 space-y-3 overflow-y-auto bg-soft px-4 py-5" aria-live="polite">
               {msgs.map((m, i) => (
                 <motion.div key={i} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, ease }} className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-                  <div className={`max-w-[86%] whitespace-pre-line rounded-2xl px-4 py-3 text-[15px] leading-relaxed ${m.role === 'user' ? 'rounded-br-md bg-brand text-white' : 'rounded-bl-md bg-white text-ink shadow-soft'}`}>
+                  <div className={`max-w-[86%] whitespace-pre-line rounded-2xl px-4 py-3 text-[16px] leading-relaxed ${m.role === 'user' ? 'rounded-br-md bg-brand text-white' : 'rounded-bl-md bg-white text-ink shadow-soft'}`}>
                     {m.content}
                     {m.nudge ? (
                       <>
@@ -165,12 +165,12 @@ export default function ChatWidget() {
 
             <form onSubmit={(e) => { e.preventDefault(); send(); }} className="flex items-center gap-2 border-t border-line bg-white p-3">
               <label htmlFor="chat-in" className="sr-only">Message</label>
-              <input id="chat-in" ref={inputRef} value={input} onChange={(e) => setInput(e.target.value)} placeholder="Ask about shipping, customs, quotes…" className="min-w-0 flex-1 rounded-full bg-soft px-4 py-3 text-[16px] outline-none focus:ring-2 focus:ring-brand/30" />
+              <input id="chat-in" ref={inputRef} value={input} onChange={(e) => setInput(e.target.value)} placeholder="Ask about shipping, customs, quotes…" className="min-w-0 flex-1 rounded-full bg-soft px-4 py-3 text-[17px] outline-none focus:ring-2 focus:ring-brand/30" />
               <button disabled={busy || !input.trim()} aria-label="Send" className="grid size-12 shrink-0 place-items-center rounded-full bg-brand text-white transition disabled:opacity-40">
                 {busy ? <Loader2 className="size-5 animate-spin" /> : <Send className="size-5" />}
               </button>
             </form>
-            <p className="bg-white px-4 pb-3 text-center text-[11px] text-slate-400">Guidance only — rates and timelines are confirmed by Shipal's team.</p>
+            <p className="bg-white px-4 pb-3 text-center text-[12px] text-slate-400">Guidance only — rates and timelines are confirmed by Shipal's team.</p>
           </motion.section>
         )}
       </AnimatePresence>

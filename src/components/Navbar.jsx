@@ -110,7 +110,7 @@ export default function Navbar() {
                     </div>
                     <Link to="/" aria-label="Shipal home" className="group relative grid place-items-center">
                       <span aria-hidden className="absolute -inset-x-6 -inset-y-2 rounded-full bg-[radial-gradient(closest-side,rgba(8,168,228,.18),transparent)] opacity-0 transition duration-500 group-hover:opacity-100" />
-                      <img src={logo} alt="Shipal" width="180" height="48" className="relative h-10 w-auto transition-transform duration-500 group-hover:scale-105" />
+                      <img src={logo} alt="Shipal" width="180" height="48" className="relative h-9 w-auto transition-transform duration-500 group-hover:scale-105" />
                     </Link>
                     <div className="flex items-center justify-end gap-3">
                       <div className="flex items-center gap-1.5">
@@ -131,7 +131,7 @@ export default function Navbar() {
               ) : (
                 <motion.div key="compact" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }} className="relative flex items-center justify-between gap-4 px-3 py-2 pl-7">
                   <span aria-hidden className="pointer-events-none absolute inset-x-10 bottom-0 h-px bg-gradient-to-r from-transparent via-sky/60 to-transparent" />
-                  <Link to="/" aria-label="Shipal home" className="group shrink-0"><img src={logo} alt="Shipal" width="180" height="48" className="h-9 w-auto transition-transform duration-500 group-hover:scale-105" /></Link>
+                  <Link to="/" aria-label="Shipal home" className="group shrink-0"><img src={logo} alt="Shipal" width="180" height="48" className="h-8 w-auto transition-transform duration-500 group-hover:scale-105" /></Link>
                   <ul className="flex items-center gap-0.5">{NAV.map(renderItem)}</ul>
                   <QuoteButton />
                 </motion.div>
@@ -200,7 +200,7 @@ export default function Navbar() {
 
 function QuoteButton() {
   return (
-    <Link to="/quote" className="group inline-flex shrink-0 items-center gap-2 rounded-full bg-gradient-to-r from-navy to-sky-600 px-5 py-2.5 text-[15px] font-semibold text-white shadow-[0_10px_24px_-10px_rgba(8,120,200,.8)] transition hover:brightness-110">
+    <Link to="/quote" className="group inline-flex shrink-0 items-center gap-2 rounded-full bg-gradient-to-r from-navy to-sky-600 px-5 py-2 text-[14.5px] font-semibold text-white shadow-[0_10px_24px_-10px_rgba(8,120,200,.8)] transition hover:brightness-110">
       Get a quote
       <ArrowUpRight size={16} className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
     </Link>
@@ -213,12 +213,12 @@ function NavItem({ to, label }) {
       to={to}
       end={to === '/'}
       className={({ isActive }) =>
-        `group relative block overflow-hidden whitespace-nowrap rounded-full px-2.5 py-1.5 text-[16px] xl:px-4 xl:text-[16.5px] font-semibold tracking-[-0.005em] transition-colors ${isActive ? 'bg-sky-50 text-navy' : 'text-ink/70 hover:text-navy'}`
+        `group relative block overflow-hidden whitespace-nowrap rounded-full px-2.5 py-1.5 text-[15.5px] xl:px-4 xl:text-[16px] font-medium tracking-[-0.005em] transition-colors ${isActive ? 'bg-sky-50 text-navy' : 'text-ink/70 hover:text-navy'}`
       }
     >
       {({ isActive }) => (
         <>
-          <span className="relative block h-[24px] overflow-hidden">
+          <span className="relative block h-[23px] overflow-hidden">
             <span className="block transition-transform duration-500 ease-[cubic-bezier(.22,1,.36,1)] group-hover:-translate-y-full">{label}</span>
             <span className="absolute inset-0 block translate-y-full text-sky-600 transition-transform duration-500 ease-[cubic-bezier(.22,1,.36,1)] group-hover:translate-y-0">{label}</span>
           </span>

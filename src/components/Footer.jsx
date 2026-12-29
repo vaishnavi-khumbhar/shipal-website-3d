@@ -4,7 +4,6 @@ import { motion, useScroll, useTransform } from 'framer-motion'
 import { ArrowUpRight, Mail, Phone, Clock, MapPin, Ship, Plane, Snowflake, Warehouse, Anchor, Globe2 } from 'lucide-react'
 import logoWhite from '../assets/shipal-logo-white.png'
 import { COMPANY, OFFICES, SERVICES, REEFER, SOCIAL, CREDIT } from '../data/site.js'
-import { MaskHeading } from './ui.jsx'
 import { socialPath, WhatsAppIcon } from './Social.jsx'
 
 const ease = [0.22, 1, 0.36, 1]
@@ -16,7 +15,7 @@ const TICKER = [[Ship, 'Ocean Freight'], [Plane, 'Air Freight'], [Snowflake, 'Re
 
 function FLink({ to, children }) {
   return (
-    <Link to={to} className="group inline-flex items-center gap-2 text-[15.5px] text-white/65 transition hover:text-white">
+    <Link to={to} className="group inline-flex items-center gap-2 text-[16.5px] text-white/65 transition hover:text-white">
       <span className="h-px w-0 bg-sky transition-all duration-500 group-hover:w-4" />
       {children}
       <ArrowUpRight className="size-3.5 -translate-x-1 opacity-0 transition-all duration-300 group-hover:translate-x-0 group-hover:opacity-100" />
@@ -27,7 +26,7 @@ function FLink({ to, children }) {
 function ColHead({ children }) {
   return (
     <div className="flex flex-col items-center lg:items-start">
-      <h3 className="font-sans text-[13px] font-bold uppercase tracking-[.18em] text-white">{children}</h3>
+      <h3 className="font-sans text-[14px] font-bold uppercase tracking-[.18em] text-white">{children}</h3>
       <motion.span initial={{ scaleX: 0 }} whileInView={{ scaleX: 1 }} viewport={{ once: true }} transition={{ duration: 1, ease, delay: 0.3 }} className="mt-2.5 block h-[3px] w-12 origin-left rounded-full bg-gradient-to-r from-sky to-white/60" />
     </div>
   )
@@ -48,6 +47,76 @@ function Routes() {
   )
 }
 
+// Call-to-action: a container ship sails across the ocean as you scroll, revealing the message behind it.
+function ShipCta() {
+  const ref = useRef(null)
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] })
+  const shipX = useTransform(scrollYProgress, [0.05, 0.85], ['-75%', '110%'])
+  const reveal = useTransform(scrollYProgress, [0.25, 0.65], ['inset(0 100% 0 0)', 'inset(0 0% 0 0)'])
+  const fadeIn = useTransform(scrollYProgress, [0.4, 0.55], [0, 1])
+  const riseIn = useTransform(scrollYProgress, [0.4, 0.55], [24, 0])
+  return (
+    <section ref={ref} aria-labelledby="ship-cta-title" className="relative isolate overflow-hidden rounded-[32px] bg-[#05305e] text-white shadow-[0_40px_80px_-35px_rgba(5,48,94,.7)]">
+      {/* ocean: depth gradient, moving ripples and drifting light */}
+      <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_30%_20%,#0b6fb8_0%,#06457f_45%,#04284f_100%)]" />
+      <svg aria-hidden className="absolute inset-0 -z-10 h-full w-full opacity-60">
+        <defs>
+          <pattern id="sea-ripple" width="90" height="34" patternUnits="userSpaceOnUse">
+            <path d="M0,17 q11,-8 22.5,0 t22.5,0 t22.5,0 t22.5,0" fill="none" stroke="rgba(255,255,255,.10)" strokeWidth="1.5" />
+            <animateTransform attributeName="patternTransform" type="translate" from="0 0" to="-90 0" dur="7s" repeatCount="indefinite" />
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#sea-ripple)" />
+      </svg>
+      <motion.div aria-hidden className="absolute -left-20 top-10 -z-10 size-[420px] rounded-full bg-[#5fd0ff]/25 blur-[110px]" animate={{ x: [0, 260, 0] }} transition={{ duration: 18, repeat: Infinity, ease: 'easeInOut' }} />
+
+      <div className="px-6 pt-14 text-center sm:px-12 sm:pt-16">
+        <p className="text-xs font-semibold uppercase tracking-[0.3em] text-[#5fd0ff]">Ready when you are</p>
+        <div className="relative mx-auto mt-4 w-fit">
+          {/* faint outline, then the solid heading is revealed as the ship passes */}
+          <p aria-hidden className="font-display text-[clamp(2.3rem,6vw,4.8rem)] font-semibold leading-none tracking-[-0.02em] text-transparent [-webkit-text-stroke:1px_rgba(255,255,255,.35)]">Let’s move your cargo.</p>
+          <motion.h2 id="ship-cta-title" style={{ clipPath: reveal }} className="absolute inset-0 m-0 font-display text-[clamp(2.3rem,6vw,4.8rem)] font-semibold leading-none tracking-[-0.02em] text-white">Let’s move your cargo.</motion.h2>
+        </div>
+      </div>
+
+      {/* shipping lane */}
+      <div className="relative mt-8 h-[110px] sm:mt-10 sm:h-[170px]">
+        <motion.div style={{ left: shipX }} className="absolute top-1/2 w-[min(150vw,680px)] -translate-y-1/2">
+          {/* foam wake behind the ship */}
+          <svg aria-hidden viewBox="0 0 600 200" preserveAspectRatio="none" className="absolute right-[95%] top-1/2 h-[150%] w-[130%] -translate-y-1/2 overflow-visible">
+            <defs>
+              <linearGradient id="wake-g" x1="1" x2="0"><stop offset="0" stopColor="#fff" stopOpacity=".75" /><stop offset=".45" stopColor="#fff" stopOpacity=".22" /><stop offset="1" stopColor="#fff" stopOpacity="0" /></linearGradient>
+              <filter id="wake-blur"><feGaussianBlur stdDeviation="5" /></filter>
+            </defs>
+            <polygon points="600,80 600,120 0,200 0,0" fill="url(#wake-g)" filter="url(#wake-blur)" opacity=".55" />
+            <path d="M600,82 L0,6 M600,118 L0,194" stroke="url(#wake-g)" strokeWidth="5" fill="none" filter="url(#wake-blur)" />
+          </svg>
+          <motion.img
+            src={`${base}images/ship-topview.webp`}
+            srcSet={`${base}images/ship-topview-700.webp 700w, ${base}images/ship-topview.webp 1124w`}
+            sizes="(min-width:640px) 680px, 150vw"
+            alt="Shipal container ship at sea"
+            loading="eager"
+            decoding="async"
+            animate={{ rotate: [-0.6, 0.6, -0.6], y: [0, -3, 0] }}
+            transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
+            className="relative w-full drop-shadow-[0_18px_18px_rgba(0,0,0,.45)]"
+          />
+        </motion.div>
+      </div>
+
+      <motion.div style={{ opacity: fadeIn, y: riseIn }} className="relative flex flex-wrap items-center justify-center gap-3 px-6 pb-14 pt-8 sm:pb-16">
+        <Link to="/quote" className="group inline-flex min-h-[52px] items-center gap-2 rounded-full bg-white px-7 font-semibold text-navy shadow-xl transition hover:bg-sky hover:text-white">
+          Get a quote <ArrowUpRight size={18} className="transition-transform duration-300 group-hover:rotate-45" />
+        </Link>
+        <a href={COMPANY.whatsapp} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[52px] items-center gap-2 rounded-full border border-white/35 px-6 font-semibold text-white transition hover:bg-white/10">
+          <WhatsAppIcon className="size-5 text-[#25D366]" /> WhatsApp us
+        </a>
+      </motion.div>
+    </section>
+  )
+}
+
 export default function Footer() {
   const ref = useRef(null)
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end end'] })
@@ -56,55 +125,43 @@ export default function Footer() {
 
   return (
     <footer ref={ref} className="relative overflow-hidden bg-white">
-      {/* ---------- Call-to-action card ---------- */}
-      <div className="container-x relative pt-14 sm:pt-20">
-        <motion.div
-          initial={{ opacity: 0, y: 60, scale: 0.97 }}
-          whileInView={{ opacity: 1, y: 0, scale: 1 }}
-          viewport={{ once: true, amount: 0.3 }}
-          transition={{ duration: 1.1, ease }}
-          className="relative isolate overflow-hidden rounded-[32px] bg-gradient-to-br from-sky-600 via-navy to-navy-900 p-8 text-white shadow-[0_40px_80px_-30px_rgba(8,168,228,.55)] sm:p-14"
-        >
-          <div aria-hidden className="absolute inset-0 -z-10 opacity-30 [background-image:radial-gradient(rgba(255,255,255,.35)_1px,transparent_1px)] [background-size:22px_22px] [mask-image:linear-gradient(to_left,black,transparent_70%)]" />
-          <div aria-hidden className="absolute -right-24 -top-24 -z-10 size-80 rounded-full border border-white/15" />
-          <div className="grid items-center gap-10 lg:grid-cols-[1.3fr_1fr]">
-            <div className="text-center lg:text-left">
-              <p className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3.5 py-1.5 text-sm font-semibold ring-1 ring-white/20"><span className="size-2 animate-pulse rounded-full bg-emerald-400" />{COMPANY.invite}</p>
-              <MaskHeading className="mt-6 text-[40px] font-bold leading-[1.02] !text-white sm:text-6xl lg:text-7xl" lines={['Let’s move your cargo.']} />
-              <p className="mx-auto mt-5 max-w-md text-lg text-white/85 lg:mx-0">Ocean, air and reefer freight — one partner from origin to destination.</p>
-              <div className="mt-9 flex flex-wrap items-center justify-center gap-4 lg:justify-start">
-                <Link to="/quote" className="group inline-flex min-h-14 items-center gap-3 rounded-full bg-white pl-7 pr-2 font-semibold text-navy shadow-xl">
-                  Get a Quote
-                  <span className="grid size-10 place-items-center rounded-full bg-sky text-white transition-transform duration-500 group-hover:rotate-45"><ArrowUpRight className="size-5" /></span>
-                </Link>
-                <a href={COMPANY.whatsapp} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-14 items-center gap-2 rounded-full border border-white/40 px-6 font-semibold transition hover:bg-white/10">
-                  <WhatsAppIcon className="size-5" /> WhatsApp us
-                </a>
-              </div>
-            </div>
-            <div className="relative hidden lg:block">
-              <video className="aspect-[4/3] w-full rounded-2xl object-cover ring-4 ring-white/20" src={`${base}videos/port.mp4`} poster={`${base}images/portAerial-960.webp`} muted loop autoPlay playsInline preload="none" aria-hidden />
-              <div className="absolute -bottom-5 -left-5 rounded-2xl bg-white px-5 py-3 text-navy shadow-xl">
-                <p className="text-xs text-slate">Call our Mumbai office</p>
-                <a href={`tel:${COMPANY.phoneHref}`} className="font-display text-lg font-bold">{COMPANY.phone}</a>
-              </div>
-            </div>
-          </div>
-        </motion.div>
+      {/* ---------- Call-to-action: ship sailing across ---------- */}
+      <div className="container-x relative pt-6 sm:pt-8">
+        <ShipCta />
       </div>
 
-      {/* ---------- Scrolling ticker band ---------- */}
-      <div className="relative z-10 mt-16 -rotate-[1.2deg] bg-gradient-to-r from-navy via-sky-600 to-navy py-4 shadow-[0_20px_40px_-20px_rgba(8,26,61,.6)]" aria-hidden>
-        <div className="flex w-max animate-[marquee_38s_linear_infinite]">
-          {[0, 1].map((k) => (
-            <div key={k} className="flex shrink-0 items-center">
-              {TICKER.map(([I, t]) => (
-                <span key={t + k} className="mx-6 inline-flex items-center gap-3 whitespace-nowrap font-display text-xl font-semibold uppercase tracking-wider text-white sm:text-2xl">
-                  <I className="size-5 text-sky-200" />{t}<span className="ml-6 size-1.5 rounded-full bg-white/50" />
-                </span>
-              ))}
-            </div>
-          ))}
+      {/* ---------- Two crossing ticker bands ---------- */}
+      <div className="relative z-10 mt-12 h-[130px] overflow-hidden sm:h-[170px]" aria-hidden>
+        {/* back band: light, outlined words, moving right */}
+        <div className="absolute left-[-5%] top-1/2 w-[110%] -translate-y-1/2 rotate-[2.5deg] border-y border-navy/10 bg-[#eef5fb] py-3">
+          <div className="flex w-max animate-[marquee_46s_linear_infinite_reverse]">
+            {[0, 1].map((k) => (
+              <div key={k} className="flex shrink-0 items-center">
+                {TICKER.map(([, t]) => (
+                  <span key={t + k} className="mx-7 inline-flex items-center gap-7 whitespace-nowrap font-display text-lg font-semibold uppercase tracking-[0.12em] text-navy/45 sm:text-xl">
+                    {t}<span className="text-sky">✦</span>
+                  </span>
+                ))}
+              </div>
+            ))}
+          </div>
+        </div>
+        {/* front band: navy, white words with icons, moving left */}
+        <div className="absolute left-[-5%] top-1/2 w-[110%] -translate-y-1/2 -rotate-[2.5deg] bg-gradient-to-r from-navy via-[#1d4a8f] to-navy py-3.5 shadow-[0_18px_40px_-18px_rgba(8,26,61,.7)]">
+          <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-sky to-transparent" />
+          <div className="flex w-max animate-[marquee_38s_linear_infinite]">
+            {[0, 1].map((k) => (
+              <div key={k} className="flex shrink-0 items-center">
+                {TICKER.map(([I, t]) => (
+                  <span key={t + k} className="mx-7 inline-flex items-center gap-3 whitespace-nowrap font-display text-lg font-semibold uppercase tracking-[0.12em] text-white sm:text-xl">
+                    <span className="grid size-8 place-items-center rounded-full bg-white/10 ring-1 ring-white/15"><I className="size-4 text-sky" /></span>
+                    {t}
+                    <span className="ml-4 size-1.5 rotate-45 bg-sky" />
+                  </span>
+                ))}
+              </div>
+            ))}
+          </div>
         </div>
       </div>
 
@@ -126,10 +183,9 @@ export default function Footer() {
             <div className="flex flex-wrap justify-center gap-3">
               {[
                 [Mail, COMPANY.email, `mailto:${COMPANY.email}`],
-                [Phone, COMPANY.phone, `tel:${COMPANY.phoneHref}`],
                 [WhatsAppIcon, COMPANY.mobile, COMPANY.whatsapp],
               ].map(([I, t, h]) => (
-                <a key={h} href={h} target={h.startsWith('http') ? '_blank' : undefined} rel="noopener noreferrer" className="group inline-flex items-center gap-3 rounded-full bg-white/[0.07] py-2 pl-2 pr-5 text-[15px] font-medium text-white ring-1 ring-white/15 backdrop-blur transition hover:bg-white/[0.14] hover:ring-sky/60">
+                <a key={h} href={h} target={h.startsWith('http') ? '_blank' : undefined} rel="noopener noreferrer" className="group inline-flex items-center gap-3 rounded-full bg-white/[0.07] py-2 pl-2 pr-5 text-[16px] font-medium text-white ring-1 ring-white/15 backdrop-blur transition hover:bg-white/[0.14] hover:ring-sky/60">
                   <span className="grid size-9 place-items-center rounded-full bg-gradient-to-br from-sky to-[#2f72c0] transition-transform duration-500 group-hover:rotate-12"><I className="size-4" /></span>{t}
                 </a>
               ))}
@@ -146,7 +202,7 @@ export default function Footer() {
           >
             <motion.div variants={item} className="col-span-2 lg:col-span-1">
               <ColHead>About Shipal</ColHead>
-              <p className="mx-auto mt-5 max-w-sm text-[15.5px] leading-relaxed text-white/65 lg:mx-0">{COMPANY.description}</p>
+              <p className="mx-auto mt-5 max-w-sm text-[16.5px] leading-relaxed text-white/65 lg:mx-0">{COMPANY.description}</p>
               <p className="mt-4 text-xs leading-relaxed text-white/45">{COMPANY.upper}<br />CIN: {COMPANY.cin}</p>
               <p className="mt-4 inline-flex items-center gap-2 text-sm text-white/70"><Clock className="size-4 text-sky" />Mon – Sat: 9:45 AM – 6:30 PM · Sun: Closed</p>
               {socials.length > 0 && (
@@ -171,7 +227,7 @@ export default function Footer() {
               <ul className="mt-5 space-y-3">
                 {SERVICES.map((s) => (
                   <li key={s.slug}>
-                    <FLink to={`/services/${s.slug}`}>{s.title}{s.soon && <span className="rounded-full bg-sky/20 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-sky">Soon</span>}</FLink>
+                    <FLink to={`/services/${s.slug}`}>{s.title}{s.soon && <span className="rounded-full bg-sky/20 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-sky">Soon</span>}</FLink>
                   </li>
                 ))}
                 <li><FLink to="/services">{REEFER.title}</FLink></li>
@@ -185,7 +241,7 @@ export default function Footer() {
                     <OfficeTag {...(o.map ? { href: o.map, target: '_blank', rel: 'noopener noreferrer' } : {})} className={`group block h-full rounded-2xl bg-white/[0.05] p-4 text-left text-sm leading-relaxed ring-1 ring-white/10 transition duration-500 hover:-translate-y-1 hover:bg-white/[0.1] hover:ring-sky/50`}>
                       <p className="flex items-center gap-2 font-semibold text-white">
                         <span className="relative grid size-7 place-items-center rounded-full bg-sky/20 text-sky"><span className="absolute inset-0 animate-ping rounded-full bg-sky/20" /><MapPin className="relative size-3.5" /></span>
-                        {o.city}<span className="ml-auto rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-sky">{o.label.replace(' office', '').replace(' branch', '')}</span>
+                        {o.city}<span className="ml-auto rounded-full bg-white/10 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-sky">{o.label.replace(' office', '').replace(' branch', '')}</span>
                       </p>
                       <p className="mt-2 text-white/60">{o.address}</p>
                       {o.phones[0] && <p className="mt-2 inline-flex items-center gap-1.5 font-medium text-white/85"><Phone className="size-3 text-sky" />{o.phones[0][0]}</p>}

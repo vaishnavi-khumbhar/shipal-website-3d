@@ -266,13 +266,16 @@ export default function Contact() {
             [WhatsAppIcon, 'WhatsApp', <a href={`https://wa.me/${company.whatsapp}`} target="_blank" rel="noopener noreferrer" className="hover:text-sky-600">{company.whatsappDisplay}</a>, 'Chat with our team'],
             [Clock, 'Working hours', <span>Mon – Sat · 9:45 AM – 6:30 PM</span>, 'Sunday closed'],
           ].map(([I, t, v, sub]) => (
-            <motion.div key={t} variants={fadeUp}><Tilt><div className="group relative h-full overflow-hidden rounded-[24px] border border-line bg-white p-6 shadow-soft">
-              <span aria-hidden className="absolute -right-10 -top-10 size-28 rounded-full bg-sky/10 transition-transform duration-700 group-hover:scale-[2.2]" />
-              <span className="relative grid size-12 place-items-center rounded-2xl bg-gradient-to-br from-navy to-sky-600 text-white shadow-glow transition-transform duration-500 group-hover:-rotate-6 group-hover:scale-110"><I className="size-5" /></span>
-              <h2 className="relative mt-5 text-sm font-semibold uppercase tracking-[0.14em] text-slate">{t}</h2>
-              <div className="relative mt-1 font-display text-lg font-bold text-navy">{v}</div>
-              <p className="relative mt-1 text-sm text-muted">{sub}</p>
-            </div></Tilt></motion.div>
+            <motion.div key={t} variants={fadeUp}><Tilt>
+              <div className="group relative h-full overflow-hidden rounded-[24px] border-2 border-[#0a1d5c] bg-gradient-to-b from-white to-[#eef6ff] p-6 shadow-[0_18px_40px_-20px_rgba(10,29,92,.55)] transition-all duration-500 hover:-translate-y-1 hover:shadow-[0_28px_55px_-20px_rgba(10,29,92,.75)]">
+                {/* varchi navy patti */}
+                <span aria-hidden className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-[#0a1d5c] via-sky to-[#0a1d5c]" />
+                <span className="relative grid size-12 place-items-center rounded-2xl bg-gradient-to-br from-[#0a1d5c] to-sky-600 text-white shadow-glow transition-transform duration-500 group-hover:-rotate-6 group-hover:scale-110"><I className="size-5" /></span>
+                <h2 className="relative mt-5 text-sm font-semibold uppercase tracking-[0.14em] text-slate">{t}</h2>
+                <div className="relative mt-1 font-display text-lg font-bold text-[#0a1d5c]">{v}</div>
+                <p className="relative mt-1 text-sm text-muted">{sub}</p>
+              </div>
+            </Tilt></motion.div>
           ))}
         </motion.div>
       </section>

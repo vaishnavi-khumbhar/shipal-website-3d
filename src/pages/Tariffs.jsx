@@ -20,9 +20,12 @@ export default function Tariffs() {
         description="Shipal India tariffs: terminal handling charges, detention charges, local charges, export haulage and import haulage."
         path="/tariffs"
       />
-      <PageHero eyebrow="Tariff" title={TARIFFS_HEAD.replace(/ & Surcharges$/, ' &')} muted="Surcharges." intro="Shipal India’s published tariff schedules. For the current applicable rates on your shipment, request the latest sheet from our team." >
-        <Button href={`mailto:${COMPANY.email}?subject=${encodeURIComponent('Request: current tariff sheet')}`} variant="ghost">Request tariff sheet</Button>
-      </PageHero>
+      {/* heading eka line madhe */}
+      <div className="[&_:has(>h1)]:!max-w-none [&_h1]:!max-w-none [&_h1]:!whitespace-nowrap [&_h1]:!text-[length:clamp(1.6rem,7vw,6rem)] [&_h1_span]:!pb-[0.12em]">
+        <PageHero eyebrow="Tariff" title={`${TARIFFS_HEAD}.`} intro="Shipal India’s published tariff schedules. For the current applicable rates on your shipment, request the latest sheet from our team.">
+          <Button href={`mailto:${COMPANY.email}?subject=${encodeURIComponent('Request: current tariff sheet')}`} variant="ghost">Request tariff sheet</Button>
+        </PageHero>
+      </div>
 
       <section className="container-x py-16 sm:py-24">
         <div className="divide-y divide-navy/10 border-y border-navy/10">

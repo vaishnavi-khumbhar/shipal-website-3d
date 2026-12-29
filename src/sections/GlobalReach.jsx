@@ -34,7 +34,7 @@ export default function GlobalReach() {
           </ul>
         </div>
         <div className="relative lg:col-span-7">
-          <div className="relative mx-auto aspect-square w-full max-w-[min(520px,68vh)]">
+          <div className="relative mx-auto aspect-square w-full max-w-[min(520px,68vh)] lg:max-w-[min(720px,92vh)]">
             {can3D ? (
               <Suspense fallback={null}><Globe /></Suspense>
             ) : (

@@ -11,8 +11,8 @@
   --color-mist: #eef6fb;
   --color-ink: #20243a;
   --color-slate: #4a5068;
-  --font-display: "Cormorant Garamond Variable", Georgia, serif;
-  --font-sans: "Manrope Variable", system-ui, sans-serif;
+  --font-display: "Archivo Variable", "Archivo", system-ui, sans-serif;
+  --font-sans: "Karla Variable", "Karla", system-ui, sans-serif;
   /* Larger, easier-to-read text sizes across the whole site */
   --text-xs: 0.8125rem;
   --text-sm: 0.9375rem;
@@ -76,6 +76,8 @@
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
 }
 
+@keyframes topbar-shine { 0%, 60% { transform: translateX(0) } 100% { transform: translateX(520%) } }
+@keyframes nav-border { to { background-position: 200% 0; } }
 @keyframes marquee { to { transform: translateX(-50%); } }
 @keyframes bubble { 0% { transform: translateY(0) translateX(0); opacity: 0; } 10% { opacity: .9; } 50% { transform: translateY(-50vh) translateX(12px); } 100% { transform: translateY(-105vh) translateX(-8px); opacity: 0; } }
 @keyframes caustic { 0% { transform: scale(1) translate(0,0); } 100% { transform: scale(1.15) translate(3%,2%); } }

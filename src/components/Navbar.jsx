@@ -11,7 +11,7 @@ import { getLenis } from '../hooks/useSmoothScroll.js'
 const SOCIAL_HOVER = {
   instagram: 'hover:bg-gradient-to-tr hover:from-[#f9ce34] hover:via-[#ee2a7b] hover:to-[#6228d7]',
   facebook: 'hover:bg-[#1877f2]',
-  google: 'hover:bg-white hover:text-[#4285f4]',
+  google: 'hover:bg-[#4285f4]', // Google blue with a white icon (was white on white)
   x: 'hover:bg-black',
   linkedin: 'hover:bg-[#0a66c2]',
   youtube: 'hover:bg-[#ff0000]',
@@ -81,7 +81,7 @@ export default function Navbar() {
           initial={{ y: -40, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1], delay: 0.2 }}
-          className={`w-full max-w-[1320px] rounded-[22px] bg-gradient-to-r from-sky/60 via-white to-sky/60 p-px transition-shadow duration-500 lg:rounded-[26px] ${
+          className={`w-full max-w-[1320px] rounded-[22px] bg-[length:200%_100%] bg-gradient-to-r from-navy/40 via-sky/70 to-navy/40 p-px transition-shadow duration-500 animate-[nav-border_8s_linear_infinite] lg:rounded-[26px] ${
             scrolled ? 'shadow-[0_16px_40px_-16px_rgba(8,26,61,.45)]' : 'shadow-[0_24px_60px_-24px_rgba(8,26,61,.65)]'
           }`}
         >
@@ -99,8 +99,15 @@ export default function Navbar() {
             <div className="hidden lg:block">
               <div className={`grid grid-cols-[1fr_auto_1fr] items-center gap-6 px-5 transition-all duration-500 ${scrolled ? 'pt-1' : 'pt-1.5'}`}>
                 <div className="flex items-center gap-5 text-[13.5px] font-semibold text-navy-900">
-                  <a href={`tel:${COMPANY.phoneHref}`} className="group flex items-center gap-2 transition hover:text-sky-600"><span className="grid size-7 place-items-center rounded-full bg-gradient-to-br from-navy to-sky-600 text-white transition group-hover:scale-110"><Phone size={14} /></span>{COMPANY.phone}</a>
-                  <a href={`mailto:${COMPANY.email}`} className="group hidden items-center gap-2 transition hover:text-sky-600 xl:flex"><span className="grid size-7 place-items-center rounded-full bg-gradient-to-br from-navy to-sky-600 text-white transition group-hover:scale-110"><Mail size={14} /></span>{COMPANY.email}</a>
+                  <a href={`tel:${COMPANY.phoneHref}`} className="group flex items-center gap-2.5 transition hover:text-sky-600">
+                    <span className="grid size-8 place-items-center rounded-xl bg-sky-50 text-sky-600 ring-1 ring-sky/20 transition duration-300 group-hover:bg-sky group-hover:text-white group-hover:ring-sky"><Phone size={15} /></span>
+                    <span className="leading-tight"><span className="block text-[10.5px] font-semibold uppercase tracking-[0.14em] text-slate">Call us</span>{COMPANY.phone}</span>
+                  </a>
+                  <span aria-hidden className="hidden h-7 w-px bg-navy/10 xl:block" />
+                  <a href={`mailto:${COMPANY.email}`} className="group hidden items-center gap-2.5 transition hover:text-sky-600 xl:flex">
+                    <span className="grid size-8 place-items-center rounded-xl bg-sky-50 text-sky-600 ring-1 ring-sky/20 transition duration-300 group-hover:bg-sky group-hover:text-white group-hover:ring-sky"><Mail size={15} /></span>
+                    <span className="leading-tight"><span className="block text-[10.5px] font-semibold uppercase tracking-[0.14em] text-slate">Email us</span>{COMPANY.email}</span>
+                  </a>
                 </div>
                 <Link to="/" aria-label="Shipal home" className="group grid place-items-center">
                   <img src={logo} alt="Shipal" width="180" height="48" className={`w-auto transition-all duration-500 group-hover:scale-105 ${scrolled ? 'h-7' : 'h-9'}`} />
@@ -108,7 +115,7 @@ export default function Navbar() {
                 <div className="flex items-center justify-end gap-3">
                   <div className="flex items-center gap-1.5">
                     {SOCIAL.filter((x) => x.url).map((x) => (
-                      <a key={x.id} href={x.url} target="_blank" rel="noopener noreferrer" aria-label={x.label} className={`grid size-7 place-items-center rounded-full border border-navy/15 text-navy transition duration-300 hover:-translate-y-0.5 hover:border-transparent hover:text-white ${SOCIAL_HOVER[x.id] || 'hover:bg-sky'}`}>
+                      <a key={x.id} href={x.url} target="_blank" rel="noopener noreferrer" aria-label={x.label} className={`grid size-8 place-items-center rounded-xl bg-sky-50 text-navy ring-1 ring-sky/20 transition duration-300 hover:-translate-y-0.5 hover:text-white hover:shadow-[0_8px_18px_-8px_rgba(8,26,61,.6)] hover:ring-transparent ${SOCIAL_HOVER[x.id] || 'hover:bg-sky'}`}>
                         {x.id === 'whatsapp' ? <WhatsAppIcon className="size-3.5" /> : <svg viewBox="0 0 24 24" className="size-3.5" fill="currentColor" aria-hidden><path d={socialPath[x.id]} /></svg>}
                       </a>
                     ))}
@@ -116,9 +123,13 @@ export default function Navbar() {
                   <QuoteButton />
                 </div>
               </div>
-              {/* all links together in a navy bar, centred */}
+              {/* all links together in a soft white → light-navy bar, centred */}
               <div className={`flex justify-center px-2 pb-1.5 transition-all duration-500 ${scrolled ? 'pt-1' : 'pt-1.5'}`}>
-                <ul className="flex w-full items-center justify-center gap-1 rounded-full bg-sky-50 p-0.5 ring-1 ring-sky/20 xl:gap-2">{NAV.map(renderItem)}</ul>
+                <ul className="relative flex w-full items-center justify-center gap-1 overflow-hidden rounded-full bg-gradient-to-r from-[#d9e2f5] via-white to-[#d9e2f5] p-1 ring-1 ring-navy/10 shadow-[inset_0_1px_0_rgba(255,255,255,.9)] xl:gap-2">
+                  {/* soft light sweep across the bar */}
+                  <span aria-hidden className="pointer-events-none absolute inset-y-0 -left-1/4 w-1/4 animate-[topbar-shine_10s_ease-in-out_infinite] bg-gradient-to-r from-transparent via-white/80 to-transparent" />
+                  {NAV.map(renderItem)}
+                </ul>
               </div>
             </div>
           </div>
@@ -199,14 +210,16 @@ function NavItem({ to, label }) {
       to={to}
       end={to === '/'}
       className={({ isActive }) =>
-        `relative block whitespace-nowrap rounded-full px-4 py-1 text-[14.5px] font-semibold transition-colors xl:px-5 xl:text-[15px] ${isActive ? 'text-white' : 'text-navy hover:bg-white hover:text-sky-600'}`
+        `group/nav relative block whitespace-nowrap rounded-full px-4 py-1.5 text-[14.5px] font-semibold transition-colors xl:px-5 xl:text-[15px] ${isActive ? 'text-white' : 'text-navy hover:bg-navy/[0.07]'}`
       }
     >
       {({ isActive }) => (
         <>
           {/* sliding highlight behind the current page */}
-          {isActive && <motion.span layoutId="nav-pill" className="absolute inset-0 rounded-full bg-gradient-to-r from-sky-600 to-sky shadow-[0_6px_18px_-4px_rgba(8,168,228,.9)]" transition={{ type: 'spring', stiffness: 380, damping: 32 }} />}
+          {isActive && <motion.span layoutId="nav-pill" className="absolute inset-0 rounded-full bg-gradient-to-r from-navy to-[#2f4fa3] shadow-[0_6px_16px_-6px_rgba(30,35,88,.7),inset_0_1px_0_rgba(255,255,255,.25)]" transition={{ type: 'spring', stiffness: 380, damping: 32 }} />}
           <span className="relative">{label}</span>
+          {/* small sky line grows under the link on hover */}
+          {!isActive && <span aria-hidden className="absolute inset-x-4 bottom-0.5 h-[2px] origin-center scale-x-0 rounded-full bg-sky transition-transform duration-300 group-hover/nav:scale-x-100 xl:inset-x-5" />}
         </>
       )}
     </NavLink>

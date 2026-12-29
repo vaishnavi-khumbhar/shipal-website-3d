@@ -1,8 +1,8 @@
 import { useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { motion, useScroll, useTransform, useReducedMotion } from 'framer-motion'
-import { ArrowUpRight, Clock, Check, Ship, Plane, Warehouse, Globe2, FileCheck2, Truck, Snowflake, ShieldCheck } from 'lucide-react'
-import { Seo, PageHero, Reveal, MaskHeading, Img, CtaBand, Button } from '../components/ui.jsx'
+import { ArrowUpRight, ArrowDown, Clock, Check, Ship, Plane, Warehouse, Globe2, FileCheck2, Truck, ShieldCheck } from 'lucide-react'
+import { Seo, Reveal, MaskHeading, Img, CtaBand, Button } from '../components/ui.jsx'
 import { SERVICES, REEFER, IMG } from '../data/site.js'
 import { GuideSection } from '../sections/GuideFaq.jsx'
 import { useIsMobile } from '../hooks/useMedia.js'
@@ -12,6 +12,87 @@ const HERO_IMG = { k: 'portAerial', px: 13025947, alt: 'Shipping port with stack
 const ease = [0.22, 1, 0.36, 1]
 
 const MODE_ICON = { 'ocean-freight': Ship, 'air-freight': Plane, warehousing: Warehouse }
+
+const HERO_MODES = [
+  [Ship, 'Ocean freight', 'LCL & FCL'],
+  [Plane, 'Air freight', 'When time matters'],
+  [Warehouse, 'Warehousing', 'Coming soon'],
+]
+
+/* Full-screen hero: photo background with slow zoom + parallax, animated text and glass cards. */
+function ServicesHero() {
+  const ref = useRef(null)
+  const reduced = useReducedMotion()
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] })
+  const y = useTransform(scrollYProgress, [0, 1], ['0%', '18%'])
+
+  const rise = (delay) => ({
+    initial: reduced ? false : { opacity: 0, y: 36 },
+    animate: { opacity: 1, y: 0 },
+    transition: { duration: 0.9, ease, delay },
+  })
+
+  return (
+    <section ref={ref} className="relative isolate flex min-h-[100svh] items-end overflow-hidden bg-[#061a3d] pb-8 pt-36 text-white sm:pb-12 lg:pt-52">
+      {/* background photo */}
+      <motion.div style={reduced ? {} : { y }} className="absolute inset-0 -z-20">
+        <motion.div
+          initial={reduced ? false : { scale: 1.18 }}
+          animate={{ scale: 1 }}
+          transition={{ duration: 8, ease: 'easeOut' }}
+          className="relative h-full w-full"
+        >
+          <Img image={HERO_IMG} className="absolute inset-0" imgClassName="h-full w-full object-cover" sizes="100vw" />
+        </motion.div>
+      </motion.div>
+      {/* overlays keep the text readable */}
+      <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-[#061a3d] via-[#061a3d]/60 to-[#061a3d]/20" />
+      <div aria-hidden className="absolute inset-0 -z-10 hidden bg-gradient-to-r from-[#061a3d]/80 to-transparent md:block" />
+
+      <div className="container-x w-full">
+        <motion.span {...rise(0.1)} className="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-sky ring-1 ring-white/20 backdrop-blur-md">
+          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-sky" /> Services
+        </motion.span>
+
+        <h1 className="mt-5 font-display whitespace-nowrap text-[clamp(1.5rem,6.8vw,6rem)] font-bold leading-[1.1] tracking-[-0.02em] !text-white">
+          <motion.span {...rise(0.25)} className="inline-block">Every mode.</motion.span>{' '}
+          <motion.span {...rise(0.4)} className="inline-block text-sky">One partner.</motion.span>
+        </h1>
+
+        <motion.p {...rise(0.55)} className="mt-5 max-w-xl text-base leading-relaxed text-white/85 sm:text-lg">
+          Shipal Line India coordinates and ships goods from one place to another on behalf of shippers. Choose a single service or combine them into one end-to-end movement.
+        </motion.p>
+
+        <motion.div {...rise(0.7)} className="mt-7 flex flex-wrap items-center gap-3">
+          <Button to="/quote" variant="sky">Get a quote</Button>
+          <button
+            type="button"
+            onClick={() => document.getElementById('our-services')?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' })}
+            className="inline-flex items-center gap-2 rounded-full px-6 py-3 font-semibold text-white ring-1 ring-white/40 backdrop-blur-md transition hover:bg-white hover:text-navy"
+          >
+            Explore services <ArrowDown size={18} className="animate-bounce" />
+          </button>
+        </motion.div>
+
+        <div className="mt-10 grid gap-3 sm:grid-cols-3 lg:mt-14">
+          {HERO_MODES.map(([I, title, sub], i) => (
+            <motion.div
+              key={title}
+              {...rise(0.85 + i * 0.12)}
+              className="group flex items-center gap-4 rounded-2xl bg-white/10 p-4 ring-1 ring-white/20 backdrop-blur-md transition-colors duration-300 hover:bg-white/20 sm:p-5"
+            >
+              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-sky text-white transition duration-300 group-hover:rotate-6 group-hover:scale-110"><I size={22} /></span>
+              <span>
+                <span className="block font-display text-lg font-semibold leading-tight">{title}</span>
+                <span className="block text-sm text-white/70">{sub}</span>
+              </span>
+            </motion.div>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
 
 /* One service as a large card. Cards stack on scroll: each one pins near the top
    and gently shrinks as the next slides over it. */
@@ -51,7 +132,6 @@ function ServiceCard({ s, i, total }) {
 
       {/* content */}
       <div className="relative flex flex-col justify-center overflow-hidden bg-gradient-to-br from-[#061a3d] via-navy to-[#0b3a78] p-8 text-white sm:p-10 lg:col-span-5 lg:p-12">
-        <div aria-hidden className="absolute -right-16 -top-16 h-56 w-56 rounded-full bg-sky/25 blur-3xl" />
         <div aria-hidden className="absolute inset-0 opacity-[0.06] [background-image:radial-gradient(white_1px,transparent_1px)] [background-size:20px_20px]" />
         <h2 className="relative font-display text-[clamp(2rem,3.4vw,3rem)] font-bold leading-tight !text-white">{s.title}</h2>
         <span aria-hidden className="relative mt-4 block h-[3px] w-14 rounded-full bg-sky transition-all duration-500 group-hover:w-28" />
@@ -60,7 +140,7 @@ function ServiceCard({ s, i, total }) {
           <p className="relative mt-6 rounded-2xl bg-white/10 p-4 text-[15px] leading-relaxed text-white/85 ring-1 ring-white/15">
             We’re setting up our warehousing service. Ask our team to be the first to know when it opens.
           </p>
-        ) : (
+        ) : s.slug !== 'ocean-freight' && (
           <ul className="relative mt-6 grid gap-2.5">
             {points.map((t) => (
               <li key={t} className="flex items-start gap-2.5 text-[15.5px] text-white/90">
@@ -103,6 +183,46 @@ const WHY = [
   [ShieldCheck, 'Cargo cared for', 'Careful handling from booking to arrival.'],
 ]
 
+/* Reefer: one centred box with a frosty background and animated content. */
+function ReeferSection() {
+  const reduced = useReducedMotion()
+  const show = (delay) => ({
+    initial: reduced ? false : { opacity: 0, y: 28 },
+    whileInView: { opacity: 1, y: 0 },
+    viewport: { once: true },
+    transition: { duration: 0.8, ease, delay },
+  })
+
+  return (
+    <section className="container-x">
+      <motion.div
+        {...show(0)}
+        className="group relative mx-auto max-w-4xl overflow-hidden rounded-[28px] bg-gradient-to-br from-[#061a3d] via-navy to-[#0877b8] px-6 py-10 text-center text-white shadow-[0_40px_80px_-35px_rgba(8,120,200,.7)] ring-1 ring-sky/30 sm:px-12 sm:py-12"
+      >
+        {/* frost dots and a light sweep */}
+        <div aria-hidden className="pointer-events-none absolute inset-0 opacity-[0.1] [background-image:radial-gradient(white_1px,transparent_1px)] [background-size:18px_18px]" />
+        <div aria-hidden className="pointer-events-none absolute inset-y-0 -left-1/3 w-1/3 animate-[topbar-shine_9s_ease-in-out_infinite] bg-gradient-to-r from-transparent via-white/10 to-transparent" />
+
+        <div className="relative">
+          <motion.span {...show(0.1)} className="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.2em] ring-1 ring-white/25">
+            Cold chain
+          </motion.span>
+          <motion.h2 {...show(0.2)} className="mt-4 font-display text-[clamp(2.4rem,6vw,4.2rem)] font-bold leading-tight !text-white">{REEFER.title}</motion.h2>
+          <motion.span aria-hidden initial={{ width: 0 }} whileInView={{ width: 96 }} viewport={{ once: true }} transition={{ duration: 1.1, ease, delay: 0.4 }} className="mx-auto mt-3 block h-[4px] rounded-full bg-gradient-to-r from-sky to-white" />
+          <motion.p {...show(0.35)} className="mx-auto mt-5 max-w-xl text-lg leading-relaxed text-white/90 sm:text-xl">{REEFER.short}</motion.p>
+          <motion.div {...show(0.5)} className="mt-7 flex flex-col items-center justify-center gap-5 sm:flex-row sm:gap-8">
+            <p className="flex items-center gap-3 text-left">
+              <span className="font-display text-5xl font-bold text-[#7fe0ff]">85+</span>
+              <span className="text-sm leading-tight text-white/75">countries with<br />professionals</span>
+            </p>
+            <Button to="/quote?mode=reefer" variant="sky">Request reefer rates</Button>
+          </motion.div>
+        </div>
+      </motion.div>
+    </section>
+  )
+}
+
 export default function Services() {
   return (
     <>
@@ -111,19 +231,10 @@ export default function Services() {
         description="Explore Shipal's logistics services: ocean freight (LCL/FCL), air freight and reefer solutions from India. Warehousing coming soon."
         path="/services"
       />
-      <PageHero
-        eyebrow="Services"
-        title="Every mode."
-        muted="One partner."
-        intro="Shipal Line India coordinates and ships goods from one place to another on behalf of shippers. Choose a single service or combine them into one end-to-end movement."
-        image={HERO_IMG}
-        chips={['Ocean freight', 'Air freight', 'Warehousing · Soon']}
-      >
-        <Button to="/quote">Get a quote</Button>
-      </PageHero>
+      <ServicesHero />
 
       {/* Intro to the services */}
-      <section className="container-x pt-24 sm:pt-32">
+      <section id="our-services" className="container-x scroll-mt-28 pt-10 sm:pt-14">
         <div className="max-w-3xl">
           <Reveal><span className="eyebrow">What we do</span></Reveal>
           <MaskHeading className="display-lg mt-5" lines={['Our services']} />
@@ -133,14 +244,14 @@ export default function Services() {
       </section>
 
       {/* Stacking service cards */}
-      <section className="container-x relative pb-10 pt-12">
+      <section className="container-x relative pt-8">
         <div className="space-y-10 sm:space-y-16">
           {SERVICES.map((s, i) => <ServiceCard key={s.slug} s={s} i={i} total={SERVICES.length} />)}
         </div>
       </section>
 
       {/* Why ship with us */}
-      <section className="container-x py-20 sm:py-28">
+      <section className="container-x py-10 sm:py-14">
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {WHY.map(([I, t, d], i) => (
             <motion.div
@@ -160,37 +271,7 @@ export default function Services() {
         </div>
       </section>
 
-      {/* Reefer */}
-      <section className="container-x pb-6">
-        <Reveal>
-          <div className="group relative grid overflow-hidden rounded-[28px] bg-gradient-to-br from-[#061a3d] via-navy to-[#0b3a78] text-white shadow-[0_50px_100px_-50px_rgba(8,26,61,.6)] md:grid-cols-2">
-            {/* falling snow */}
-            <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
-              {[8, 18, 27, 36, 44, 55, 63, 72, 81, 90].map((x, k) => (
-                <motion.span
-                  key={x}
-                  className="absolute -top-6 text-sky/40"
-                  style={{ left: `${x}%` }}
-                  animate={{ y: ['0%', '1200%'], rotate: [0, 180] }}
-                  transition={{ duration: 9 + (k % 4) * 2, repeat: Infinity, ease: 'linear', delay: k * 0.8 }}
-                >
-                  <Snowflake size={10 + (k % 3) * 5} />
-                </motion.span>
-              ))}
-            </div>
-            <div className="relative flex flex-col justify-center p-8 sm:p-12">
-              <span className="grid h-14 w-14 place-items-center rounded-2xl bg-sky text-white shadow-[0_14px_30px_-10px_rgba(8,168,228,.8)]"><REEFER.icon size={26} /></span>
-              <h2 className="mt-7 font-display text-[clamp(2rem,3.4vw,3rem)] font-bold leading-tight !text-white">{REEFER.title}</h2>
-              <span aria-hidden className="mt-4 block h-[3px] w-14 rounded-full bg-sky transition-all duration-500 group-hover:w-28" />
-              <p className="mt-5 max-w-md text-[17px] leading-relaxed text-white/85">{REEFER.short}</p>
-              <div className="mt-8"><Button to="/quote?mode=reefer" variant="sky">Request reefer rates</Button></div>
-            </div>
-            <div className="relative min-h-[300px] overflow-hidden">
-              <Img image={REEFER.img} className="absolute inset-0" sizes="(min-width:768px) 50vw, 100vw" imgClassName="transition-transform duration-[1.6s] ease-out group-hover:scale-110" />
-            </div>
-          </div>
-        </Reveal>
-      </section>
+      <ReeferSection />
 
       <GuideSection />
       <CtaBand image={IMG.craneSunset} />

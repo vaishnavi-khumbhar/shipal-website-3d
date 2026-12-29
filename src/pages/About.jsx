@@ -61,14 +61,12 @@ function DirectorSection() {
   return (
     <section className="relative overflow-hidden py-20 sm:py-28">
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 [mask-image:linear-gradient(to_bottom,transparent,black_15%,black_70%,transparent)]">
-        <div className="absolute -left-40 top-20 h-[480px] w-[480px] rounded-full bg-sky/15 blur-[130px]" />
-        <div className="absolute -right-40 bottom-0 h-[420px] w-[420px] rounded-full bg-navy/10 blur-[130px]" />
         <div className="dotgrid absolute inset-0 [mask-image:radial-gradient(ellipse_at_center,black,transparent_70%)]" />
       </div>
       <div className="container-x">
-        <div className="grid items-center gap-14 lg:grid-cols-12 lg:gap-16">
-          <div className="lg:col-span-5"><DirectorPortrait /></div>
-          <div className="lg:col-span-7">
+        <div className="grid gap-y-8 lg:grid-cols-12 lg:gap-x-16 lg:gap-y-0">
+          {/* 1. Heading (first on mobile) */}
+          <div className="lg:col-span-7 lg:col-start-6 lg:row-start-1 lg:self-end">
             <Reveal>
               <span className="inline-flex items-center gap-2 rounded-full bg-navy px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-sky">
                 <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-sky" /> Meet our Director
@@ -79,13 +77,22 @@ function DirectorSection() {
               lines={[<span key="n" className="text-navy">{DIRECTOR.name}</span>]}
             />
             <motion.span aria-hidden initial={{ scaleX: 0 }} whileInView={{ scaleX: 1 }} viewport={{ once: true }} transition={{ duration: 1.1, ease, delay: 0.3 }} className="mt-5 block h-[4px] w-24 origin-left rounded-full bg-gradient-to-r from-navy to-sky" />
-            <Reveal delay={0.15}><p className="mt-5 font-display text-[clamp(1.3rem,2.2vw,1.9rem)] font-semibold leading-snug text-navy">{DIRECTOR.heading}</p></Reveal>
+          </div>
+
+          {/* 2. Image */}
+          <div className="lg:col-span-5 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:self-center">
+            <DirectorPortrait />
+          </div>
+
+          {/* 3. Content */}
+          <div className="lg:col-span-7 lg:col-start-6 lg:row-start-2 lg:self-start">
+            <Reveal delay={0.15}><p className="font-display text-[clamp(1.3rem,2.2vw,1.9rem)] font-semibold leading-snug text-navy lg:mt-5">{DIRECTOR.heading}</p></Reveal>
             <div className="mt-6 space-y-4">
               {DIRECTOR.paragraphs.map((p, i) => (
                 <motion.p
                   key={i}
-                  initial={{ opacity: 0, x: 40 }}
-                  whileInView={{ opacity: 1, x: 0 }}
+                  initial={{ opacity: 0, y: 30 }}
+                  whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, margin: '-40px' }}
                   transition={{ duration: 0.9, ease, delay: 0.2 + i * 0.12 }}
                   className="text-[18px] leading-relaxed text-slate"
@@ -96,7 +103,6 @@ function DirectorSection() {
             </div>
             <Reveal delay={0.3}>
               <figure className="relative mt-8 overflow-hidden rounded-2xl bg-gradient-to-br from-[#061a3d] via-navy to-[#0b3a78] p-6 text-white shadow-[0_30px_60px_-30px_rgba(8,26,61,.7)] sm:p-8">
-                <div aria-hidden className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-sky/30 blur-3xl" />
                 <Quote size={44} className="absolute right-6 top-5 text-sky/30" />
                 <p className="relative text-sm font-semibold uppercase tracking-[0.18em] text-sky">His belief</p>
                 <blockquote className="relative mt-3 font-display text-[clamp(1.3rem,2.2vw,1.8rem)] font-semibold leading-snug">
@@ -224,7 +230,6 @@ export default function About() {
                 style={{ transformPerspective: 900 }}
                 className="group relative overflow-hidden rounded-2xl border border-navy/10 bg-white p-6 shadow-[0_20px_50px_-35px_rgba(8,26,61,.5)] transition duration-500 hover:-translate-y-1.5 hover:border-sky/40 hover:shadow-[0_30px_60px_-30px_rgba(8,120,200,.45)]"
               >
-                <div aria-hidden className="absolute -right-12 -top-12 h-32 w-32 rounded-full bg-sky/10 transition duration-500 group-hover:scale-150 group-hover:bg-sky/20" />
                 <div className="relative flex items-center gap-4">
                   <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-navy to-sky-600 text-white shadow-[0_12px_24px_-10px_rgba(8,120,200,.7)] transition duration-500 group-hover:rotate-6 group-hover:scale-110"><I size={24} /></span>
                   <span className="font-display text-xl font-semibold leading-snug text-navy">{h}</span>
@@ -238,8 +243,6 @@ export default function About() {
       {/* Story */}
       <section className="container-x py-20 sm:py-28">
         <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#061a3d] via-navy-900 to-[#0b3a78] p-5 text-white shadow-[0_50px_100px_-50px_rgba(8,26,61,.8)] sm:p-10 lg:p-14">
-          <div aria-hidden className="pointer-events-none absolute -right-32 -top-32 h-[420px] w-[420px] rounded-full bg-sky/25 blur-[120px]" />
-          <div aria-hidden className="pointer-events-none absolute -bottom-40 -left-20 h-[360px] w-[360px] rounded-full bg-[#3c4183]/60 blur-[120px]" />
           <div aria-hidden className="pointer-events-none absolute inset-0 opacity-[0.07] [background-image:radial-gradient(white_1px,transparent_1px)] [background-size:22px_22px]" />
 
           <div className="relative grid gap-10 lg:grid-cols-12 lg:gap-14">
@@ -314,7 +317,6 @@ export default function About() {
           </span>
         </Reveal>
         <Reveal delay={0.1} className="relative flex flex-col justify-between gap-6 overflow-hidden rounded-3xl bg-gradient-to-br from-[#061a3d] via-navy to-[#0b3a78] p-8 text-white sm:p-10 md:col-span-5">
-          <div aria-hidden className="absolute -right-16 -top-16 h-56 w-56 rounded-full bg-sky/25 blur-3xl" />
           <div className="relative">
             <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-sky ring-1 ring-white/15"><Building2 size={14} /> Who we are</span>
             <div className="mt-5 space-y-4 text-[17px] leading-relaxed text-white/85">{ABOUT.whoWeAre.map((p) => <p key={p}>{p}</p>)}</div>
@@ -335,7 +337,6 @@ export default function About() {
                 <div aria-hidden className="pointer-events-none absolute inset-y-0 -left-1/3 w-1/3 animate-[topbar-shine_9s_ease-in-out_infinite] bg-gradient-to-r from-transparent via-white/15 to-transparent" />
               </div>
               <div className="relative flex flex-col justify-center p-8 sm:p-12 md:col-span-5">
-                <div aria-hidden className="absolute -right-12 -top-12 h-44 w-44 rounded-full bg-sky/25 blur-3xl" />
                 <span className="relative grid h-14 w-14 place-items-center rounded-2xl bg-sky text-white shadow-[0_14px_30px_-10px_rgba(8,168,228,.8)] transition duration-500 group-hover:rotate-6"><Globe2 size={24} /></span>
                 <h3 className="relative mt-6 text-3xl font-semibold text-white sm:text-4xl">{p.title}</h3>
                 <p className="relative mt-3 max-w-md text-[17px] leading-relaxed text-white/85">{p.text}</p>
@@ -370,9 +371,8 @@ export default function About() {
                     <div className="group relative flex h-full min-h-[320px] flex-col justify-between overflow-hidden rounded-3xl bg-white p-7 ring-1 ring-navy/10 transition duration-500 hover:ring-transparent">
                       {/* navy fill rises on hover */}
                       <span aria-hidden className="absolute inset-0 origin-bottom scale-y-0 bg-gradient-to-t from-[#061a3d] via-navy to-[#1f3f86] transition-transform duration-500 ease-out group-hover:scale-y-100" />
-                      <div className="relative flex items-start justify-between">
+                      <div className="relative">
                         <span className="grid h-14 w-14 place-items-center rounded-2xl bg-sky-50 text-sky-600 transition duration-500 group-hover:bg-white/10 group-hover:text-sky"><Icon size={26} /></span>
-                        <span className="font-display text-4xl font-bold text-navy/10 transition duration-500 group-hover:text-white/15">{String(i + 1).padStart(2, '0')}</span>
                       </div>
                       <div className="relative">
                         <h3 className="font-display text-2xl font-semibold text-navy transition duration-500 group-hover:text-white">{v.t}</h3>
@@ -391,9 +391,6 @@ export default function About() {
       <section className="container-x">
         <Reveal>
           <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#061a3d] via-navy to-[#0b3a78] p-8 text-white sm:p-14">
-            <motion.div aria-hidden animate={{ rotate: 360 }} transition={{ duration: 50, repeat: Infinity, ease: 'linear' }} className="absolute -right-24 -top-24 h-[420px] w-[420px] rounded-full border border-dashed border-sky/30" />
-            <motion.div aria-hidden animate={{ rotate: -360 }} transition={{ duration: 70, repeat: Infinity, ease: 'linear' }} className="absolute -right-6 -top-6 h-[260px] w-[260px] rounded-full border border-white/10" />
-            <div aria-hidden className="absolute -bottom-24 -left-10 h-72 w-72 rounded-full bg-sky/25 blur-[100px]" />
             <div className="relative flex flex-col gap-7 sm:flex-row sm:items-center">
               <span className="relative grid h-20 w-20 shrink-0 place-items-center rounded-full bg-sky text-white shadow-[0_0_0_10px_rgba(8,168,228,.15)]">
                 <span className="absolute inset-0 animate-ping rounded-full bg-sky/30" />
@@ -432,7 +429,6 @@ export default function About() {
                   transition={{ duration: 0.8, ease, delay: i * 0.1 }}
                   className={`group relative overflow-hidden rounded-3xl p-6 transition duration-500 hover:-translate-y-1.5 ${hq ? 'bg-gradient-to-br from-navy to-[#0b3a78] text-white shadow-[0_30px_60px_-30px_rgba(8,26,61,.7)]' : 'bg-white ring-1 ring-navy/10 hover:shadow-[0_30px_60px_-35px_rgba(8,26,61,.45)]'}`}
                 >
-                  <div aria-hidden className={`absolute -right-10 -top-10 h-32 w-32 rounded-full transition duration-500 group-hover:scale-150 ${hq ? 'bg-sky/25' : 'bg-sky/10'}`} />
                   <div className="relative flex items-start justify-between gap-3">
                     <span className={`grid h-11 w-11 place-items-center rounded-2xl ${hq ? 'bg-white/10 text-sky' : 'bg-sky-50 text-sky-600'}`}><MapPin size={20} /></span>
                     {hq && <span className="inline-flex items-center gap-1 rounded-full bg-sky px-3 py-1 text-xs font-semibold uppercase tracking-wider text-white"><Star size={12} /> HQ</span>}

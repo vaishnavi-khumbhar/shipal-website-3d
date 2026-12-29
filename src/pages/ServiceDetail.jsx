@@ -7,9 +7,8 @@ import { WhatsAppIcon } from '../components/Social.jsx'
 import ServicePhoto from '../components/ServicePhoto.jsx'
 import { HeroSlide, HeroLine } from '../components/HeroMotion.jsx'
 import { SERVICES, COMPANY, IMG } from '../data/site.js'
-import { useReducedMotion } from '../hooks/useMedia.js'
+import { useReducedMotion, useCan3D } from '../hooks/useMedia.js'
 import NotFound from './NotFound.jsx'
-import { useCan3D } from '../hooks/useMedia.js'
 
 const ServiceStage = lazy(() => import('../three/ServiceStage.jsx'))
 const MODE_ICON = { 'ocean-freight': Ship, 'air-freight': Plane, warehousing: Warehouse }
@@ -18,17 +17,19 @@ const CTA_IMG = {
   'ocean-freight': { ...IMG.craneSunset, alt: 'Cargo ship sailing out of a port at golden sunset' }, // local, 1920px
   warehousing: IMG.warehouseStack, // local, organised warehouse racks
 }
+// Sections that are not shown on the service page.
+const HIDDEN_GROUPS = ['Shipping Options']
 
 /* Cinematic full-width hero: HD photo with a slow zoom + scroll parallax, navy veil, content slides in. */
-function ServiceHero({ s, a, name }) {
+function ServiceHero({ s, groups, a, name }) {
   const ref = useRef(null)
   const reduced = useReducedMotion()
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] })
   const y = useTransform(scrollYProgress, [0, 1], ['0%', '18%'])
   const Icon = MODE_ICON[s.slug] || s.icon
-  const chips = s.groups[0]?.items.slice(0, 4).map(([t]) => t.split(' — ')[0]) || []
+  const chips = groups[0]?.items.slice(0, 4).map(([t]) => t.split(' — ')[0]) || []
   return (
-    <section ref={ref} className="relative isolate flex min-h-[640px] items-end overflow-hidden bg-[#061a3d] pb-16 pt-40 sm:min-h-[88vh] sm:pb-24">
+    <section ref={ref} className="relative isolate flex min-h-[640px] items-end overflow-hidden bg-[#061a3d] pb-12 pt-40 sm:min-h-[88vh] sm:pb-16">
       <motion.div style={reduced ? {} : { y }} className="absolute inset-0 -z-10">
         <motion.div
           initial={reduced ? false : { scale: 1.18 }}
@@ -41,7 +42,6 @@ function ServiceHero({ s, a, name }) {
       </motion.div>
       <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-[#061a3d]/95 via-[#061a3d]/65 to-[#061a3d]/10" />
       <div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-2/3 bg-gradient-to-t from-[#061a3d]/90 to-transparent" />
-      <div aria-hidden className="absolute -left-40 top-1/3 -z-10 h-[520px] w-[520px] rounded-full bg-sky/20 blur-[120px]" />
 
       <div className="container-x w-full">
         <HeroSlide from="left" delay={0.1}>
@@ -65,7 +65,7 @@ function ServiceHero({ s, a, name }) {
           </a>
         </HeroSlide>
         {!s.soon && chips.length > 0 && (
-          <div className="mt-10 flex flex-wrap gap-2">
+          <div className="mt-8 flex flex-wrap gap-2">
             {chips.map((c, i) => (
               <motion.span key={c} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1 + i * 0.1, duration: 0.6 }} className="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-sm font-medium text-white ring-1 ring-white/20 backdrop-blur-md">
                 <span className="h-2 w-2 rounded-full bg-sky shadow-[0_0_8px_2px_rgba(8,168,228,.6)]" />{c}
@@ -78,7 +78,7 @@ function ServiceHero({ s, a, name }) {
   )
 }
 
-/* ---------- Feature sections: each group gets its own layout ---------- */
+/* ---------- Feature sections ---------- */
 const ease = [0.22, 1, 0.36, 1]
 const ICON_RULES = [
   [/LCL/i, Boxes], [/FCL/i, Container], [/port to port/i, Anchor], [/door/i, Home], [/factory|dock/i, Factory],
@@ -93,25 +93,25 @@ const splitTitle = (t) => {
 }
 // Side photo for the first section (different from the hero photo).
 const SIDE_IMG = { 'ocean-freight': IMG.heroShip, warehousing: IMG.warehouse }
+const SPACE = 'py-10 sm:py-14'
 
 function SectionHead({ g, s, dark = false, center = false }) {
   return (
     <div className={center ? 'mx-auto max-w-3xl text-center' : ''}>
       <Reveal><span className={`eyebrow ${center ? 'justify-center' : ''} ${dark ? '!text-sky' : ''}`}>{s.title}</span></Reveal>
-      <MaskHeading className={`display-md mt-5 ${dark ? '!text-white' : ''}`} lines={[g.h]} />
-      <motion.span aria-hidden initial={{ scaleX: 0 }} whileInView={{ scaleX: 1 }} viewport={{ once: true }} transition={{ duration: 1.1, ease, delay: 0.2 }} className={`mt-5 block h-[4px] w-20 rounded-full bg-gradient-to-r from-sky to-[#2f72c0] ${center ? 'mx-auto origin-center' : 'origin-left'}`} />
-      {g.text && <Reveal delay={0.1}><p className={`mt-5 text-lg ${dark ? 'text-white/75' : 'text-slate'}`}>{g.text}</p></Reveal>}
+      <MaskHeading className={`display-md mt-4 ${dark ? '!text-white' : ''}`} lines={[g.h]} />
+      <motion.span aria-hidden initial={{ scaleX: 0 }} whileInView={{ scaleX: 1 }} viewport={{ once: true }} transition={{ duration: 1.1, ease, delay: 0.2 }} className={`mt-4 block h-[4px] w-20 rounded-full bg-gradient-to-r from-sky to-[#2f72c0] ${center ? 'mx-auto origin-center' : 'origin-left'}`} />
+      {g.text && <Reveal delay={0.1}><p className={`mt-4 text-lg ${dark ? 'text-white/75' : 'text-slate'}`}>{g.text}</p></Reveal>}
     </div>
   )
 }
 
-/* 1st section — photo + icon cards (first card highlighted in navy) */
-function FeatureGrid({ g, s, last }) {
+/* Photo + icon cards (first card highlighted in navy) */
+function FeatureGrid({ g, s }) {
   const side = SIDE_IMG[s.slug] || s.img2
-  const few = g.items.length <= 2
   return (
-    <section className={`pt-20 sm:pt-28 ${last ? 'pb-0' : 'pb-20 sm:pb-28'}`}>
-      <div className="container-x grid gap-12 lg:grid-cols-12">
+    <section className={SPACE}>
+      <div className="container-x grid gap-10 lg:grid-cols-12">
         <div className="lg:col-span-4">
           <div className="lg:sticky lg:top-32">
             <SectionHead g={g} s={s} />
@@ -122,10 +122,10 @@ function FeatureGrid({ g, s, last }) {
             )}
           </div>
         </div>
-        <div className={`grid content-start gap-5 sm:grid-cols-2 lg:col-span-8 ${few ? 'lg:pt-4' : ''}`}>
+        <div className="grid content-start gap-5 sm:grid-cols-2 lg:col-span-8">
           {g.items.map(([t, d], i) => {
             const I = iconFor(t)
-            const { code, name } = splitTitle(t)
+            const { name } = splitTitle(t)
             const hl = i === 0
             return (
               <motion.div
@@ -134,13 +134,9 @@ function FeatureGrid({ g, s, last }) {
                 whileInView={{ opacity: 1, y: 0, scale: 1 }}
                 viewport={{ once: true, margin: '-60px' }}
                 transition={{ duration: 0.9, ease, delay: (i % 2) * 0.12 }}
-                className={`group relative overflow-hidden rounded-3xl p-7 transition duration-500 hover:-translate-y-1.5 sm:p-8 ${few ? 'min-h-[300px]' : ''} ${hl ? 'bg-gradient-to-br from-[#061a3d] via-navy to-[#0b3a78] text-white shadow-[0_40px_80px_-40px_rgba(8,26,61,.7)]' : 'bg-white ring-1 ring-navy/10 hover:shadow-[0_30px_60px_-30px_rgba(8,26,61,.45)] hover:ring-sky/40'}`}
+                className={`group relative overflow-hidden rounded-3xl p-7 transition duration-500 hover:-translate-y-1.5 sm:p-8 ${hl ? 'bg-gradient-to-br from-[#061a3d] via-navy to-[#0b3a78] text-white shadow-[0_40px_80px_-40px_rgba(8,26,61,.7)]' : 'bg-white ring-1 ring-navy/10 hover:shadow-[0_30px_60px_-30px_rgba(8,26,61,.45)] hover:ring-sky/40'}`}
               >
-                <span aria-hidden className={`absolute -right-14 -top-14 h-40 w-40 rounded-full transition duration-700 group-hover:scale-150 ${hl ? 'bg-sky/25' : 'bg-sky/10'}`} />
-                <div className="relative flex items-start justify-between">
-                  <span className={`grid h-14 w-14 place-items-center rounded-2xl transition duration-500 group-hover:rotate-6 group-hover:scale-110 ${hl ? 'bg-sky text-white' : 'bg-gradient-to-br from-navy to-sky-600 text-white'}`}><I size={24} /></span>
-                  {code && <span className={`font-display text-5xl font-bold leading-none ${hl ? 'text-white/15' : 'text-navy/10'}`}>{code}</span>}
-                </div>
+                <span className={`relative grid h-14 w-14 place-items-center rounded-2xl transition duration-500 group-hover:rotate-6 group-hover:scale-110 ${hl ? 'bg-sky text-white' : 'bg-gradient-to-br from-navy to-sky-600 text-white'}`}><I size={24} /></span>
                 <h3 className={`relative mt-6 text-xl font-semibold sm:text-[22px] ${hl ? '!text-white' : ''}`}>{name}</h3>
                 <p className={`relative mt-2 text-[16.5px] leading-relaxed ${hl ? 'text-white/80' : 'text-slate'}`}>{d}</p>
                 <span aria-hidden className="relative mt-6 block h-[3px] w-10 rounded-full bg-sky transition-all duration-500 group-hover:w-24" />
@@ -153,18 +149,21 @@ function FeatureGrid({ g, s, last }) {
   )
 }
 
-/* 2nd section — navy band with a connected left-to-right flow */
+/* Navy band with a connected flow (no numbers) */
 function FlowSteps({ g, s }) {
+  const reduced = useReducedMotion()
   return (
-    <section className="relative overflow-hidden bg-gradient-to-br from-[#061a3d] via-navy-900 to-[#0b3a78] py-20 text-white sm:py-28">
-      <div aria-hidden className="absolute -right-32 -top-32 h-[420px] w-[420px] rounded-full bg-sky/20 blur-[120px]" />
+    <section className={`container-x ${SPACE}`}>
+      <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[32px] bg-gradient-to-br from-[#061a3d] via-navy-900 to-[#0b3a78] py-10 text-white shadow-[0_50px_100px_-50px_rgba(8,26,61,.7)] sm:py-14">
       <div aria-hidden className="absolute inset-0 opacity-[0.07] [background-image:radial-gradient(white_1px,transparent_1px)] [background-size:22px_22px]" />
-      <div className="container-x relative">
+      <div className="relative px-6 sm:px-10">
         <SectionHead g={g} s={s} dark center />
-        <div className="relative mt-16">
-          {/* connecting line */}
-          <motion.span aria-hidden initial={{ scaleX: 0 }} whileInView={{ scaleX: 1 }} viewport={{ once: true, margin: '-80px' }} transition={{ duration: 1.6, ease, delay: 0.3 }} className="absolute left-[16%] right-[16%] top-10 hidden h-[2px] origin-left bg-[repeating-linear-gradient(90deg,rgba(8,168,228,.8)_0_10px,transparent_10px_18px)] md:block" />
-          <ol className={`relative grid gap-6 ${g.items.length >= 3 ? 'md:grid-cols-3' : 'md:grid-cols-2'}`}>
+        <div className="relative mt-10">
+          {/* connecting line with a moving light */}
+          <motion.div aria-hidden initial={{ scaleX: 0 }} whileInView={{ scaleX: 1 }} viewport={{ once: true }} transition={{ duration: 1.6, ease, delay: 0.3 }} className="absolute left-[16%] right-[16%] top-10 hidden h-[2px] origin-left overflow-hidden bg-white/20 md:block">
+            {!reduced && <motion.span className="absolute inset-y-0 w-1/4 bg-gradient-to-r from-transparent via-sky to-transparent" animate={{ left: ['-25%', '100%'] }} transition={{ duration: 3, repeat: Infinity, ease: 'linear' }} />}
+          </motion.div>
+          <ul className={`relative grid gap-6 ${g.items.length >= 3 ? 'md:grid-cols-3' : 'md:grid-cols-2'}`}>
             {g.items.map(([t, d], i) => {
               const I = iconFor(t)
               return (
@@ -176,10 +175,13 @@ function FlowSteps({ g, s }) {
                   transition={{ duration: 0.9, ease, delay: 0.2 + i * 0.18 }}
                   className="group relative flex flex-col items-center text-center"
                 >
-                  <span className="relative grid h-20 w-20 place-items-center rounded-full bg-gradient-to-br from-sky to-[#2f72c0] text-white shadow-[0_0_0_8px_rgba(8,168,228,.15),0_20px_40px_-15px_rgba(8,168,228,.8)] transition duration-500 group-hover:scale-110">
+                  <motion.span
+                    animate={reduced ? {} : { y: [0, -6, 0] }}
+                    transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut', delay: i * 0.5 }}
+                    className="relative grid h-20 w-20 place-items-center rounded-3xl bg-gradient-to-br from-sky to-[#2f72c0] text-white shadow-[0_0_0_8px_rgba(8,168,228,.15),0_20px_40px_-15px_rgba(8,168,228,.8)]"
+                  >
                     <I size={30} />
-                    <span className="absolute -right-1 -top-1 grid h-7 w-7 place-items-center rounded-full bg-white font-display text-xs font-bold text-navy">{i + 1}</span>
-                  </span>
+                  </motion.span>
                   <div className="mt-6 w-full flex-1 rounded-3xl bg-white/[0.07] p-6 ring-1 ring-white/10 backdrop-blur-sm transition duration-500 group-hover:-translate-y-1 group-hover:bg-white/[0.12] group-hover:ring-sky/40 sm:p-7">
                     <h3 className="font-display text-xl font-semibold !text-white sm:text-[22px]">{t}</h3>
                     <p className="mt-2 leading-relaxed text-white/75">{d}</p>
@@ -188,20 +190,21 @@ function FlowSteps({ g, s }) {
                 </motion.li>
               )
             })}
-          </ol>
+          </ul>
         </div>
+      </div>
       </div>
     </section>
   )
 }
 
-/* 3rd+ section — big code tiles (EXW / FOB / CIF) that lift and fill on hover */
-function CodeTiles({ g, s, last }) {
+/* Big code tiles (EXW / FOB / CIF) that lift and fill on hover */
+function CodeTiles({ g, s }) {
   return (
-    <section className={`pt-20 sm:pt-28 ${last ? 'pb-0' : 'pb-20 sm:pb-28'}`}>
+    <section className={SPACE}>
       <div className="container-x">
         <SectionHead g={g} s={s} />
-        <div className="mt-12 grid gap-5 md:grid-cols-3">
+        <div className="mt-8 grid gap-5 md:grid-cols-3">
           {g.items.map(([t, d], i) => {
             const { code, name } = splitTitle(t)
             const I = iconFor(t)
@@ -235,6 +238,13 @@ function CodeTiles({ g, s, last }) {
   )
 }
 
+// Pick a layout by section name, so hiding a section does not change the design of the others.
+const layoutFor = (heading, index) => {
+  if (/delivery options/i.test(heading)) return FlowSteps
+  if (/incoterms/i.test(heading)) return CodeTiles
+  return [FeatureGrid, FlowSteps, CodeTiles][index] || CodeTiles
+}
+
 export default function ServiceDetail() {
   const { slug } = useParams()
   const s = SERVICES.find((x) => x.slug === slug)
@@ -242,6 +252,7 @@ export default function ServiceDetail() {
   if (!s) return <NotFound />
   const name = s.title.toLowerCase()
   const a = /^[aeiou]/.test(name) ? 'an' : 'a'
+  const groups = s.groups.filter((g) => !HIDDEN_GROUPS.includes(g.h))
 
   return (
     <>
@@ -256,11 +267,11 @@ export default function ServiceDetail() {
           areaServed: 'Worldwide',
         })}
       </script>
-      <ServiceHero s={s} a={a} name={name} />
+      <ServiceHero s={s} groups={groups} a={a} name={name} />
 
       {can3D && (
-        <section className="container-x pt-16 sm:pt-24">
-          <div className="relative mx-auto max-w-4xl overflow-hidden rounded-2xl border border-navy/10 bg-[linear-gradient(180deg,#f4f8fb_0%,#e3ecf4_100%)] shadow-[0_30px_70px_-40px_rgba(8,26,61,.45)]">
+        <section className="container-x pt-8 sm:pt-12">
+          <div className="relative mx-auto max-w-2xl overflow-hidden rounded-2xl border border-navy/10 bg-[linear-gradient(180deg,#f4f8fb_0%,#e3ecf4_100%)] shadow-[0_30px_70px_-40px_rgba(8,26,61,.45)]">
             <div aria-hidden className="absolute inset-x-0 bottom-0 h-1/2 opacity-60 [background-image:linear-gradient(to_right,rgba(60,65,131,.07)_1px,transparent_1px),linear-gradient(to_bottom,rgba(60,65,131,.07)_1px,transparent_1px)] [background-size:36px_36px] [mask-image:linear-gradient(to_top,black,transparent)]" />
             <div className="pointer-events-none relative z-10 px-5 pt-5 sm:absolute sm:left-0 sm:top-0">
               <p className="font-display text-xl font-semibold text-navy sm:text-2xl">{s.title}</p>
@@ -273,7 +284,7 @@ export default function ServiceDetail() {
       )}
 
       {/* service film: video with a readable glass caption panel */}
-      <section className="container-x pt-16 sm:pt-24">
+      <section className="mx-auto max-w-[1600px] px-3 pt-8 sm:px-5 sm:pt-12">
         <Reveal className="relative overflow-hidden rounded-3xl shadow-[0_40px_80px_-40px_rgba(8,26,61,.55)]">
           <Video k={s.video} className="aspect-[4/5] sm:aspect-[16/9] lg:aspect-[21/9]" />
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#061a3d]/85 via-[#061a3d]/40 to-transparent" />
@@ -285,7 +296,7 @@ export default function ServiceDetail() {
             initial={{ opacity: 0, x: -50 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true, margin: '-80px' }}
-            transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 1, ease }}
             className="absolute inset-x-4 bottom-4 max-w-xl rounded-2xl bg-[#061a3d]/70 p-6 ring-1 ring-white/15 backdrop-blur-md sm:inset-x-auto sm:bottom-10 sm:left-10 sm:p-8"
           >
             <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-sky"><span className="h-1.5 w-1.5 rounded-full bg-sky" /> About this service</span>
@@ -309,10 +320,9 @@ export default function ServiceDetail() {
       </section>
 
       {(s.why || s.closing) && (
-        <section className="container-x pt-16">
+        <section className="container-x pt-8 sm:pt-12">
           <Reveal>
             <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#061a3d] via-navy to-[#0b3a78] p-8 text-white shadow-[0_40px_80px_-40px_rgba(8,26,61,.6)] sm:p-12">
-              <div aria-hidden className="absolute -right-16 -top-16 h-64 w-64 rounded-full bg-sky/25 blur-3xl" />
               <Quote size={56} className="absolute right-8 top-6 text-sky/20" />
               <div className="relative grid gap-8 lg:grid-cols-2 lg:items-center">
                 {s.why && <p className="text-[18px] leading-relaxed text-white/85">{s.why}</p>}
@@ -323,9 +333,9 @@ export default function ServiceDetail() {
         </section>
       )}
 
-      {s.groups.map((g, gi) => {
-        const Layout = gi === 0 ? FeatureGrid : gi === 1 ? FlowSteps : CodeTiles
-        return <Layout key={g.h} g={g} s={s} last={gi === s.groups.length - 1} />
+      {groups.map((g, gi) => {
+        const Layout = layoutFor(g.h, gi)
+        return <Layout key={g.h} g={g} s={s} />
       })}
 
       <CtaBand image={CTA_IMG[s.slug] || s.img2} title={`Planning ${a} ${name} shipment?`} muted="Share the details — we’ll come back with a quote." />

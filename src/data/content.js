@@ -112,10 +112,7 @@ export const services = [
     seoTitle: 'Ocean Freight Services – LCL & FCL Shipping from India | Shipal',
     seoDesc: 'Shipal ocean freight: LCL and FCL sea shipping worldwide with port-to-port, door-to-door and factory/dock delivery options and EXW, FOB, CIF Incoterms.',
     sections: [
-      { title: 'Shipping Options', text: 'Flexible choices based on your cargo volume and budget.', items: [
-        ['LCL – Less than Container Load', 'A lower-cost option for smaller shipments that do not need a full container.'],
-        ['FCL – Full Container Load', 'Suited to larger shipments that need a container to themselves.'],
-      ] },
+     
       { title: 'Delivery Options', text: 'Several set-ups for different needs.', items: [
         ['Port to Port', 'Moves your goods from one port to another.'],
         ['Door to Door', 'We collect your goods and deliver them to the recipient’s address.'],

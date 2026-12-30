@@ -8,12 +8,11 @@ export default function WhyChoose() {
   return (
     <section className="relative bg-sky-50/70 py-24 sm:py-32">
       <div className="container-x">
-        <div className="grid gap-8 lg:grid-cols-12 lg:items-end">
-          <div className="lg:col-span-7">
-            <Reveal><span className="eyebrow">{WHY_HEAD.h}</span></Reveal>
-            <MaskHeading className="display-lg mt-5" lines={['Logistics that scale', <span key="m" className="muted-tail">with your business.</span>]} />
-          </div>
-          <Reveal delay={0.1} className="lead lg:col-span-5"><p>{WHY_HEAD.text}</p></Reveal>
+        {/* heading on one line (desktop), text right below it */}
+        <div>
+          <Reveal><span className="eyebrow">{WHY_HEAD.h}</span></Reveal>
+          <MaskHeading className="mt-5 text-[clamp(2.1rem,7vw,3rem)] font-bold leading-[1.05] tracking-[-0.02em] text-navy lg:whitespace-nowrap lg:text-[clamp(2.4rem,3.9vw,4rem)]" lines={['Logistics that scale with your business.']} />
+          <Reveal delay={0.1} className="lead mt-5 lg:whitespace-nowrap lg:text-[clamp(17px,1.45vw,21px)]"><p>{WHY_HEAD.text}</p></Reveal>
         </div>
 
         <div className="mt-14 grid gap-5 md:grid-cols-3">

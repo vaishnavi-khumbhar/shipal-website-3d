@@ -24,9 +24,9 @@ export default function Process() {
 
   return (
     <section className="container-x py-24 sm:py-32">
-      <div className="max-w-3xl">
+      <div className="max-w-3xl lg:max-w-none">
         <Reveal><span className="eyebrow">Process</span></Reveal>
-        <MaskHeading className="display-lg mt-5" lines={['How freight moves', <span key="m" className="muted-tail">from dock to door.</span>]} />
+        <MaskHeading className="mt-5 text-[clamp(2.1rem,7vw,3rem)] font-bold leading-[1.05] tracking-[-0.02em] text-navy lg:whitespace-nowrap lg:text-[clamp(2.4rem,3.9vw,4rem)]" lines={['How freight moves from dock to door.']} />
       </div>
       <div className="mt-16 grid gap-12 lg:grid-cols-12">
         <div ref={wrap} className="relative lg:col-span-6">

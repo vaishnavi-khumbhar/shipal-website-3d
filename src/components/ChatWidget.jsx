@@ -3,14 +3,80 @@ import { Link, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Bot, X, Send, Sparkles, Loader2, Info, ArrowRight } from 'lucide-react';
 import { api, ApiUnavailable, searchKnowledge } from '../lib/api';
-import { company } from '../data/content.js';
+import { company, services, reefer } from '../data/content.js';
 import { asset, ease } from './ui';
 import { shouldNudge, markNudged, quoteUrl } from '../lib/enquiry';
 
 const greeting = {
   role: 'assistant',
-  content: "Hello! I'm the Shipal Logistics Assistant. I can explain our Ocean Freight, Air Freight and Reefer services, help you choose a shipping mode, and collect your shipment details for a quote. You can write in English, हिंदी, मराठी or any language.",
+  content: "Hello! 👋\n\nWelcome to Shipal Line!\n\nLooking for reliable freight and shipping solutions? We're here to make your shipping experience simple and hassle-free.\n\nI'm here to help you with freight enquiries, shipment requirements and our logistics services.\n\nHow can I assist you today?",
+  options: ['📦 Get a freight quote'],
 };
+
+/* ---------- Scripted replies for the quick-reply buttons ----------
+   These answer instantly from Shipal's own information (no AI needed), then offer next steps. */
+const WA = `https://wa.me/${company.whatsapp}`;
+const ocean = services.find((x) => x.slug === 'ocean-freight');
+const air = services.find((x) => x.slug === 'air-freight');
+const TEAM = { label: 'WhatsApp our team', href: WA };
+const SCRIPTS = [
+  {
+    match: /ocean|sea|fcl|lcl|समुद्र|जहाज/i,
+    // Text comes straight from the website's Ocean Freight page (src/data/content.js)
+    content: `🚢 ${ocean.name}\n\n${ocean.text}\n\n${ocean.intro}\n\n${ocean.sections.flatMap((s) => s.items).filter(([t]) => !/^(EXW|FOB|CIF)/.test(t)).map(([t, d]) => `• ${t} – ${d}`).join('\n')}`,
+    options: ['📦 Get a freight quote'],
+    link: '/services/ocean-freight', linkLabel: 'View Ocean Freight page',
+  },
+  {
+    match: /air|flight|awb|हवाई|विमान/i,
+    // Text comes straight from the website's Air Freight page (src/data/content.js)
+    content: `✈️ ${air.name}\n\n${air.text}\n\n${air.sections.flatMap((s) => s.items).map(([t]) => `• ${t}`).join('\n')}`,
+    options: ['📦 Get a freight quote'],
+    link: '/services/air-freight', linkLabel: 'View Air Freight page',
+  },
+  {
+    match: /reefer|temperature|cold|frozen|perishable/i,
+    content: `❄️ ${reefer.name}\n\n${reefer.text}`,
+    options: ['📦 Get a freight quote'],
+  },
+  {
+    match: /track|status|where is my|shipment status|container number|bl number|ट्रॅक|ट्रैक/i,
+    content: "📍 Track your shipment\n\nYou can check your shipment status on our Cargo Tracking page using your container number, BL number or AWB number.\n\nNeed help with a specific shipment? Share the number with our team on WhatsApp and we'll update you.",
+    options: ['📦 Get a freight quote'],
+    link: '/tracking', linkLabel: 'Open Cargo Tracking',
+  },
+  {
+    match: /talk|team|call|contact|phone|number|whatsapp|human|person|बात|संपर्क/i,
+    content: `📞 Talk to our team\n\nCall / WhatsApp: ${company.whatsappDisplay}\nEmail: ${company.email}\nHours: Monday – Saturday, 9:45 AM – 6:30 PM\n\nCorporate office: 509, Nirma Plaza, Marol, Andheri East, Mumbai.\n\nOur team usually replies within working hours.`,
+    actions: [TEAM, { label: 'Email us', href: `mailto:${company.email}` }],
+    options: ['📦 Get a freight quote'],
+  },
+]
+const scriptFor = (t) => (/^📦|quote|price|rate|cost|charges|quotation|कोटेशन|भाव|रेट/i.test(t) ? null : SCRIPTS.find((x) => x.match.test(t)))
+
+/* ---------- Guided quote: the assistant asks one question at a time ---------- */
+const QUOTE_STEPS = [
+  { key: 'mode', ask: "Great! Let's get your quote ready. 📦\n\nWhich service do you need?", options: ['Ocean – FCL (full container)', 'Ocean – LCL (part load)', 'Air freight', 'Reefer (temperature-controlled)', 'Not sure – please advise'] },
+  { key: 'direction', ask: 'Is this an export from India or an import into India?', options: ['Export from India', 'Import into India'] },
+  { key: 'from', ask: 'From which city or port will the cargo move? (e.g. Nhava Sheva, Mumbai, Chennai)' },
+  { key: 'to', ask: 'And the destination city or port? (e.g. Port Klang, Ho Chi Minh, New York)' },
+  { key: 'cargo', ask: 'What cargo are you shipping? (e.g. garments, machinery, spices, chemicals)' },
+  { key: 'size', ask: 'Approximate quantity? Number of containers, or weight / volume.', options: ["1 × 20' container", "1 × 40' container", '2 or more containers', 'Less than 1 container'] },
+  { key: 'when', ask: 'When will the cargo be ready?', options: ['This week', 'Within 2 weeks', 'This month', 'Just checking rates'] },
+  { key: 'name', ask: 'Almost done! May I have your name and company name?' },
+  { key: 'phone', ask: 'Your phone / WhatsApp number, so our team can share the quote with you?' },
+]
+const quoteSummary = (d) => [
+  'New freight enquiry – Shipal website',
+  `Service: ${d.mode}`, `Direction: ${d.direction}`, `From: ${d.from}`, `To: ${d.to}`,
+  `Cargo: ${d.cargo}`, `Quantity: ${d.size}`, `Ready: ${d.when}`, `Name: ${d.name}`, `Phone: ${d.phone}`,
+].join('\n')
+const quoteLink = (d) => {
+  const mode = /air/i.test(d.mode) ? 'air' : /reefer/i.test(d.mode) ? 'reefer' : 'sea'
+  const q = new URLSearchParams({ mode, pol: d.from || '', pod: d.to || '', commodity: d.cargo || '', weight: d.size || '', notes: `${d.mode}; ${d.direction}; ready: ${d.when}` })
+  return `/quote?${q}`
+}
+
 // Sent when a visitor starts the Shipment Enquiry Form but leaves without submitting it.
 const enquiryNudge = () => ({
   role: 'assistant',
@@ -21,7 +87,6 @@ const enquiryNudge = () => ({
   linkLabel: 'Complete your enquiry',
   footer: 'Shipal Line - Your Trusted Shipping Partner.',
 });
-const chips = ['Sea vs air freight — which suits me?', 'What is reefer cargo?', 'I need a quote', 'Where are your offices?'];
 
 export default function ChatWidget() {
   const [open, setOpen] = useState(false);
@@ -29,6 +94,7 @@ export default function ChatWidget() {
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
   const [offline, setOffline] = useState(false);
+  const [flow, setFlow] = useState(null); // guided quote: { step, data }
   const listRef = useRef(null);
   const inputRef = useRef(null);
 
@@ -67,17 +133,60 @@ export default function ChatWidget() {
   useEffect(() => { listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: 'smooth' }); }, [msgs, busy]);
   useEffect(() => { if (open) setTimeout(() => inputRef.current?.focus(), 400); }, [open]);
 
+  const reply = (m, delay = 550) => {
+    setBusy(true);
+    setTimeout(() => { setMsgs((x) => [...x, { role: 'assistant', ...m }]); setBusy(false); }, delay);
+  };
+
+  function stepQuote(t) {
+    const data = { ...flow.data, [QUOTE_STEPS[flow.step].key]: t };
+    const n = flow.step + 1;
+    if (n < QUOTE_STEPS.length) {
+      setFlow({ step: n, data });
+      const st = QUOTE_STEPS[n];
+      reply({ content: st.ask, options: st.options });
+      return;
+    }
+    setFlow(null);
+    const summary = quoteSummary(data);
+    reply({
+      content: `Thank you, ${data.name.split(/[ ,]/)[0]}! 🙌 Here is your enquiry:\n\n${summary.split('\n').slice(1).join('\n')}\n\nTap "Send on WhatsApp" to share it with our team – we'll reply with the best rates during working hours (Mon – Sat, 9:45 AM – 6:30 PM). You can also complete the full enquiry form.`,
+      actions: [
+        { label: 'Send on WhatsApp', href: `${WA}?text=${encodeURIComponent(summary)}`, primary: true },
+        { label: 'Complete enquiry form', to: quoteLink(data) },
+      ],
+    }, 700);
+  }
+
   async function send(text) {
     const t = (text ?? input).trim();
     if (!t || busy) return;
     setInput('');
     const next = [...msgs, { role: 'user', content: t }];
     setMsgs(next);
+
+    // 1) inside the guided quote → next question
+    if (flow) {
+      if (/^(cancel|stop|restart|exit)$/i.test(t)) { setFlow(null); reply({ content: 'No problem – the enquiry was cancelled. How else can I help you?', options: greeting.options }); return; }
+      stepQuote(t);
+      return;
+    }
+    // 2) quote request → start the guided quote
+    if (/^📦|get a (freight )?quote|need a quote|quotation|price|rate|cost|charges|कोटेशन|भाव|रेट/i.test(t)) {
+      setFlow({ step: 0, data: {} });
+      reply({ content: QUOTE_STEPS[0].ask, options: QUOTE_STEPS[0].options });
+      return;
+    }
+    // 3) quick-reply topics → instant scripted answer
+    const sc = scriptFor(t);
+    if (sc && t.length < 60) { reply({ content: sc.content, options: sc.options, actions: sc.actions, link: sc.link, linkLabel: sc.linkLabel }); return; }
+
+    // 4) anything else → AI assistant (falls back to verified answers when offline)
     setBusy(true);
     try {
-      const { reply } = await api.chat(next.filter((m) => m !== greeting && !m.nudge).map(({ role, content }) => ({ role, content })));
+      const { reply: answer } = await api.chat(next.filter((m) => m !== greeting && !m.nudge).map(({ role, content }) => ({ role, content })));
       setOffline(false);
-      setMsgs((m) => [...m, { role: 'assistant', content: reply }]);
+      setMsgs((m) => [...m, { role: 'assistant', content: answer, options: ['📦 Get a freight quote'] }]);
     } catch (e) {
       if (!(e instanceof ApiUnavailable)) console.warn(e);
       setOffline(true);
@@ -88,8 +197,9 @@ export default function ChatWidget() {
         role: 'assistant', local: true,
         content: hits.length
           ? hits[0].a
-          : `I couldn't find that in Shipal's verified information. Our team can help directly — email ${company.email} or call +91 9833858509 (Mon–Sat, 9:45 AM – 6:30 PM).`,
+          : `I couldn't find that in Shipal's verified information. Our team can help directly — email ${company.email} or call / WhatsApp ${company.whatsappDisplay} (Mon–Sat, 9:45 AM – 6:30 PM).`,
         link: wantsQuote ? '/quote' : hits.find((h) => h.link)?.link,
+        options: ['📦 Get a freight quote'],
       }]);
     } finally { setBusy(false); }
   }
@@ -147,25 +257,36 @@ export default function ChatWidget() {
                         <Link to={m.link} onClick={() => setOpen(false)} className="mt-3 flex w-fit items-center gap-2 rounded-full bg-brand px-4 py-2 text-sm font-semibold text-white shadow-glow transition hover:-translate-y-0.5">{m.linkLabel} <ArrowRight className="size-4" /></Link>
                         <p className="mt-3 border-t border-line pt-2 text-sm font-semibold text-navy">{m.footer}</p>
                       </>
-                    ) : m.link && <Link to={m.link} onClick={() => setOpen(false)} className="mt-2 flex items-center gap-1 font-semibold text-brand">Open page <ArrowRight className="size-4" /></Link>}
+                    ) : m.link && <Link to={m.link} onClick={() => setOpen(false)} className="mt-2 flex items-center gap-1 font-semibold text-brand">{m.linkLabel || 'Open page'} <ArrowRight className="size-4" /></Link>}
+                    {m.actions && (
+                      <div className="mt-3 flex flex-wrap gap-2">
+                        {m.actions.map((a) => {
+                          const cls = `flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition hover:-translate-y-0.5 ${a.primary || /whatsapp/i.test(a.label) ? 'bg-[#25D366] text-white shadow-[0_8px_20px_-8px_rgba(37,211,102,.8)]' : 'bg-brand text-white shadow-glow'}`
+                          return a.to
+                            ? <Link key={a.label} to={a.to} onClick={() => setOpen(false)} className={cls}>{a.label} <ArrowRight className="size-4" /></Link>
+                            : <a key={a.label} href={a.href} target="_blank" rel="noopener noreferrer" className={cls}>{a.label} <ArrowRight className="size-4" /></a>
+                        })}
+                      </div>
+                    )}
                   </div>
                 </motion.div>
               ))}
+              {/* quick replies for the latest assistant message */}
+              {!busy && msgs.at(-1)?.role === 'assistant' && msgs.at(-1)?.options && (
+                <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, ease }} className="flex flex-wrap gap-2 pt-1">
+                  {msgs.at(-1).options.map((c) => <button key={c} onClick={() => send(c)} className="rounded-full border border-brand/25 bg-white px-3.5 py-2 text-left text-sm font-medium text-ink transition hover:border-brand hover:bg-brand hover:text-white">{c}</button>)}
+                </motion.div>
+              )}
               {busy && (
                 <div className="flex w-16 items-center justify-center gap-1 rounded-2xl rounded-bl-md bg-white px-4 py-4 shadow-soft">
                   {[0, 1, 2].map((d) => <motion.span key={d} className="size-1.5 rounded-full bg-brand" animate={{ y: [0, -4, 0] }} transition={{ repeat: Infinity, duration: 0.8, delay: d * 0.15 }} />)}
-                </div>
-              )}
-              {msgs.length === 1 && (
-                <div className="flex flex-wrap gap-2 pt-1">
-                  {chips.map((c) => <button key={c} onClick={() => send(c)} className="rounded-full border border-brand/25 bg-white px-3.5 py-2 text-left text-sm font-medium text-ink transition hover:border-brand hover:bg-brand hover:text-white">{c}</button>)}
                 </div>
               )}
             </div>
 
             <form onSubmit={(e) => { e.preventDefault(); send(); }} className="flex items-center gap-2 border-t border-line bg-white p-3">
               <label htmlFor="chat-in" className="sr-only">Message</label>
-              <input id="chat-in" ref={inputRef} value={input} onChange={(e) => setInput(e.target.value)} placeholder="Ask about shipping, customs, quotes…" className="min-w-0 flex-1 rounded-full bg-soft px-4 py-3 text-[17px] outline-none focus:ring-2 focus:ring-brand/30" />
+              <input id="chat-in" ref={inputRef} value={input} onChange={(e) => setInput(e.target.value)} placeholder={flow ? 'Type your answer…' : 'Ask about shipping, quotes, tracking…'} className="min-w-0 flex-1 rounded-full bg-soft px-4 py-3 text-[17px] outline-none focus:ring-2 focus:ring-brand/30" />
               <button disabled={busy || !input.trim()} aria-label="Send" className="grid size-12 shrink-0 place-items-center rounded-full bg-brand text-white transition disabled:opacity-40">
                 {busy ? <Loader2 className="size-5 animate-spin" /> : <Send className="size-5" />}
               </button>

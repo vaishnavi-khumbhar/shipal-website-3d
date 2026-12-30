@@ -296,12 +296,10 @@ export const offices = [
 ];
 
 export const faqs = [
-  { q: 'What services does Shipal offer?', a: 'Ocean Freight (LCL & FCL), Air Freight, Custom Clearance, Warehousing and Reefer (temperature-controlled) shipping — for both exporters and importers moving goods to and from India.', tags: 'services offer provide do what reefer' },
+  { q: 'What services does Shipal offer?', a: 'Ocean Freight (LCL & FCL), Air Freight and Reefer (temperature-controlled) shipping — for both exporters and importers moving goods to and from India. Warehousing is coming soon.', tags: 'services offer provide do what reefer' },
   { q: 'Do you handle both imports and exports?', a: 'Yes. Shipal provides services tailored to both exporters and importers, with personalised service that begins at the point of origin and continues to the doorstep.', tags: 'import export both' },
   { q: 'What is the difference between LCL and FCL?', a: 'LCL (Less than Container Load) is a lower-cost option for smaller shipments that don’t need a full container. FCL (Full Container Load) suits larger shipments that need a container to themselves.', tags: 'lcl fcl container load difference full less' },
   { q: 'Which Incoterms do you work with?', a: 'Our ocean freight page explains EXW (Ex-Works), FOB (Free on Board) and CIF (Cost, Insurance and Freight). Our team will advise which suits your shipment.', tags: 'incoterms exw fob cif terms' },
-  { q: 'Can Shipal handle customs clearance?', a: 'Yes — custom documentation, cargo clearance, shipment examination, ICD and custom warehousing, stuffing and de-stuffing, and carting/receiving of goods.', tags: 'customs clearance documents compliance border duty icd' },
-  { q: 'Do you offer 24/7 pickup?', a: 'Yes. We offer a 24/7 pickup facility with our own fleet of secure, enclosed vehicles.', tags: 'pickup 24 7 truck fleet collect' },
   { q: 'Where are your offices?', a: 'Corporate Office in Marol, Andheri East, Mumbai; branches in Delhi-NCR (Noida) and Chennai (Mylapore); and an overseas branch in Bangkok, Thailand.', tags: 'office location address branch where mumbai delhi noida chennai bangkok thailand' },
   { q: 'What are your working hours?', a: 'Monday to Saturday, 9:45 AM to 6:30 PM. Closed on Sunday.', tags: 'hours timing open time sunday saturday' },
   { q: 'Where can I see your tariffs?', a: 'Our Tariff page lists our local tariffs and surcharges — terminal handling, detention, local charges and export/import haulage. Current rates are shared on request by our team.', tags: 'tariff charges rates surcharge thc detention haulage price' },

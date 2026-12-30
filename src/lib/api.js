@@ -35,7 +35,7 @@ const norm = (s) => s.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).fi
 
 const corpus = [
   ...faqs.map((f) => ({ q: f.q, a: f.a, text: `${f.q} ${f.q} ${f.tags} ${f.a}` })),
-  ...services.map((s) => ({ q: s.name, a: `${s.text} Learn more on our ${s.name} page.`, link: `/services/${s.slug}`, text: `${s.name} ${s.name} ${s.slug} ${s.text}` })),
+  ...services.filter((s) => ['ocean-freight', 'air-freight'].includes(s.slug)).map((s) => ({ q: s.name, a: `${s.text} Learn more on our ${s.name} page.`, link: `/services/${s.slug}`, text: `${s.name} ${s.name} ${s.slug} ${s.text}` })),
   { q: 'Contact details', a: `Email ${company.email}. ${offices.map((o) => `${o.title}: ${o.lines.join(' ')}${o.phones.length ? ' — ' + o.phones.map((p) => p.display).join(', ') : ''}`).join(' | ')}`, text: 'contact phone number email address office call' },
 ];
 

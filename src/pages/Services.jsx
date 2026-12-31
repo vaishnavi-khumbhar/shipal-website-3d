@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useRef, useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { motion, useScroll, useTransform, useReducedMotion } from 'framer-motion'
 import { ArrowUpRight, ArrowDown, Clock, Check, Ship, Plane, Warehouse, Globe2, FileCheck2, Truck, ShieldCheck } from 'lucide-react'
@@ -20,7 +20,7 @@ const HERO_MODES = [
 ]
 
 /* Full-screen hero: photo background with slow zoom + parallax, animated text and glass cards. */
-function ServicesHero() {
+function ServicesHeroPhoto() {
   const ref = useRef(null)
   const reduced = useReducedMotion()
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] })
@@ -92,6 +92,129 @@ function ServicesHero() {
       </div>
     </section>
   )
+}
+
+// Which hero the Services page shows: 'deck' (light split hero with a rotating card deck) or 'photo' (full-screen photo).
+const SERVICES_HERO_STYLE = 'deck'
+
+// Local HD photos for the deck, cropped to the tall card frame (public/images).
+// Deck photos: PNG files in public/images (deck-ocean.png, deck-air.png, deck-warehouse.png).
+const DECK_BASE = import.meta.env.BASE_URL
+const DECK_IMG = {
+  ocean: { src: `${DECK_BASE}images/deck-ocean.png`, alt: 'Aerial view of a loaded container ship sailing across the open sea' },
+  air: { src: `${DECK_BASE}images/deck-air.png`, alt: 'Cargo plane flying over a port at sunset' },
+  warehouse: { src: `${DECK_BASE}images/deck-warehouse.png`, alt: 'Warehouse aisle with racks of packed cartons' },
+}
+const DECK = [
+  { Icon: Ship, title: 'Ocean Freight', sub: 'LCL & FCL', img: DECK_IMG.ocean, to: '/services/ocean-freight' },
+  { Icon: Plane, title: 'Air Freight', sub: 'When time matters', img: DECK_IMG.air, to: '/services/air-freight' },
+  { Icon: Warehouse, title: 'Warehousing', sub: 'Coming soon', img: DECK_IMG.warehouse, to: '/services/warehousing', soon: true },
+]
+
+/* Light split hero: text on the left; on the right a fanned deck of service cards that
+   rotates every few seconds (hover or tap a card to bring it to the front). */
+function ServicesHeroDeck() {
+  const reduced = useReducedMotion()
+  const [front, setFront] = useState(0)
+  const [paused, setPaused] = useState(false)
+  useEffect(() => {
+    if (reduced || paused) return
+    const id = setInterval(() => setFront((f) => (f + 1) % DECK.length), 3200)
+    return () => clearInterval(id)
+  }, [reduced, paused])
+  const rise = (delay) => ({ initial: reduced ? false : { opacity: 0, y: 30 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.9, ease, delay } })
+
+  return (
+    <section className="relative isolate overflow-hidden pb-10 pt-28 sm:pt-32">
+      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 [mask-image:linear-gradient(to_bottom,black_60%,transparent)]">
+        <div className="absolute -right-40 -top-40 h-[560px] w-[560px] rounded-full bg-sky/15 blur-[120px]" />
+        <div className="absolute -left-40 top-40 h-[420px] w-[420px] rounded-full bg-navy/10 blur-[120px]" />
+        <div className="dotgrid absolute inset-0 [mask-image:radial-gradient(ellipse_at_top_right,black,transparent_70%)]" />
+      </div>
+
+      <div className="container-x grid items-center gap-12 lg:grid-cols-[1.05fr_1fr] lg:gap-10">
+        {/* LEFT */}
+        <div>
+          <motion.span {...rise(0.1)} className="inline-flex items-center gap-2.5 rounded-full bg-white py-1.5 pl-1.5 pr-4 text-sm font-semibold text-navy shadow-[0_10px_30px_-15px_rgba(8,26,61,.45)] ring-1 ring-navy/10">
+            <span className="rounded-full bg-gradient-to-r from-navy to-[#2f4fa3] px-3 py-1 text-[11px] font-bold uppercase tracking-[0.18em] text-white">Services</span>
+            <span className="relative flex size-2"><span className="absolute inline-flex size-full animate-ping rounded-full bg-sky opacity-75" /><span className="relative inline-flex size-2 rounded-full bg-sky" /></span>
+            Sea · Air · Reefer
+          </motion.span>
+          <h1 className="mt-7 font-display text-[clamp(2.4rem,4.6vw,4.8rem)] font-extrabold leading-[1.02] tracking-[-0.02em] text-navy">
+            <motion.span {...rise(0.25)} className="block">Every mode.</motion.span>
+            <motion.span {...rise(0.4)} className="block bg-gradient-to-r from-[#2f4fa3] via-sky-600 to-sky bg-clip-text text-transparent">One partner.</motion.span>
+          </h1>
+          <motion.p {...rise(0.55)} className="mt-8 max-w-xl border-l-[3px] border-sky pl-5 text-[clamp(17px,1.35vw,20px)] leading-relaxed text-navy/75">
+            Shipal Line India coordinates and ships goods from one place to another on behalf of shippers. Choose a single service or combine them into one end-to-end movement.
+          </motion.p>
+          <motion.div {...rise(0.7)} className="mt-8 flex flex-wrap items-center gap-3">
+            <Button to="/quote">Get a quote</Button>
+            <button type="button" onClick={() => document.getElementById('our-services')?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' })}
+              className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 font-semibold text-navy ring-1 ring-navy/15 transition hover:ring-navy/40">
+              Explore services <ArrowDown size={18} className="animate-bounce" />
+            </button>
+          </motion.div>
+          {/* mode switch: also controls the deck */}
+          <motion.div {...rise(0.85)} className="mt-9 inline-flex rounded-2xl bg-white p-1.5 shadow-[0_10px_30px_-18px_rgba(8,26,61,.45)] ring-1 ring-navy/10">
+            {DECK.map((d, i) => (
+              <button key={d.title} type="button" onClick={() => { setFront(i); setPaused(true) }} aria-pressed={front === i}
+                className={`relative inline-flex items-center gap-2 rounded-xl px-3 py-2 text-[13px] font-semibold transition sm:px-4 sm:text-sm ${front === i ? 'text-white' : 'text-navy hover:bg-navy/5'}`}>
+                {front === i && <motion.span layoutId="mode-pill" className="absolute inset-0 rounded-xl bg-gradient-to-r from-navy to-[#2f4fa3]" transition={{ type: 'spring', stiffness: 400, damping: 32 }} />}
+                <d.Icon size={16} className="relative" /><span className="relative">{d.title.split(' ')[0]}</span>
+              </button>
+            ))}
+          </motion.div>
+        </div>
+
+        {/* RIGHT: fanned card deck */}
+        <div className="relative mx-auto h-[420px] w-full max-w-[520px] sm:h-[500px] lg:mr-0" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
+          {DECK.map((d, i) => {
+            const pos = (i - front + DECK.length) % DECK.length // 0 = front, 1 = right, 2 = left
+            const layout = [
+              { x: '0%', rotate: 0, scale: 1, z: 30, opacity: 1 },
+              { x: '26%', rotate: 8, scale: 0.86, z: 20, opacity: 0.95 },
+              { x: '-26%', rotate: -8, scale: 0.86, z: 10, opacity: 0.95 },
+            ][pos]
+            return (
+              <motion.div key={d.title}
+                initial={reduced ? false : { opacity: 0, y: 60 }}
+                animate={{ opacity: layout.opacity, y: 0, x: layout.x, rotate: layout.rotate, scale: layout.scale }}
+                transition={{ type: 'spring', stiffness: 120, damping: 20, delay: reduced ? 0 : 0.2 + i * 0.08 }}
+                style={{ zIndex: layout.z }}
+                onClick={() => { setFront(i); setPaused(true) }}
+                className="absolute inset-x-[16%] inset-y-0 cursor-pointer overflow-hidden rounded-[2rem] bg-navy shadow-[0_40px_80px_-35px_rgba(8,26,61,.7)] ring-[5px] ring-white"
+              >
+                <img src={d.img.src} alt={d.img.alt} loading="eager" decoding="async" className={`absolute inset-0 h-full w-full object-cover object-center transition duration-[1.2s] ${pos === 0 ? 'scale-110 brightness-105 saturate-[1.15]' : 'scale-100 brightness-[.7] saturate-[.9]'}`} />
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#061a3d] via-[#061a3d]/30 to-transparent" />
+                <span className="absolute left-4 top-4 grid size-11 place-items-center rounded-xl bg-white/90 text-navy shadow-lg backdrop-blur"><d.Icon size={20} /></span>
+                <span className="absolute right-4 top-4 rounded-full bg-white/15 px-3 py-1 font-display text-xs font-bold text-white ring-1 ring-white/25 backdrop-blur">0{i + 1}</span>
+                <div className="absolute inset-x-0 bottom-0 p-5 text-white sm:p-6">
+                  <span className={`inline-flex rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider ${d.soon ? 'bg-amber-400/20 text-amber-200 ring-1 ring-amber-300/40' : 'bg-sky/20 text-sky ring-1 ring-sky/40'}`}>{d.sub}</span>
+                  <p className="mt-2 font-display text-2xl font-bold sm:text-[1.7rem]">{d.title}</p>
+                  {pos === 0 && (
+                    <Link to={d.to} onClick={(e) => e.stopPropagation()} className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-white/90 hover:text-sky">
+                      {d.soon ? 'Learn more' : 'View service'} <ArrowUpRight size={16} />
+                    </Link>
+                  )}
+                </div>
+              </motion.div>
+            )
+          })}
+          {/* progress dots */}
+          <div className="absolute -bottom-7 left-1/2 flex -translate-x-1/2 gap-2">
+            {DECK.map((d, i) => (
+              <button key={d.title} type="button" aria-label={`Show ${d.title}`} onClick={() => { setFront(i); setPaused(true) }}
+                className={`h-2 rounded-full transition-all duration-500 ${front === i ? 'w-8 bg-navy' : 'w-2 bg-navy/25'}`} />
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+function ServicesHero() {
+  return SERVICES_HERO_STYLE === 'deck' ? <ServicesHeroDeck /> : <ServicesHeroPhoto />
 }
 
 /* One service as a large card. Cards stack on scroll: each one pins near the top

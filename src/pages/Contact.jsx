@@ -1,10 +1,10 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Mail, Phone, Clock, MapPin, ExternalLink, Loader2, Send, CheckCircle2, AlertTriangle, Navigation } from 'lucide-react';
+import { Mail, Phone, Clock, MapPin, ExternalLink, Loader2, Send, CheckCircle2, AlertTriangle, Navigation, Ship } from 'lucide-react';
 import { company, offices } from '../data/content.js';
 import { LAND } from '../data/officeMapLand.js';
 import { api, ApiUnavailable } from '../lib/api';
-import { Seo, Tilt, PageHero, Reveal, SectionHead, breadcrumbLd, SITE, fadeUp, stagger, ease } from '../components/ui';
+import { Seo, Tilt, PageHero, Reveal, MaskHeading, Button, SectionHead, breadcrumbLd, SITE, fadeUp, stagger, ease } from '../components/ui';
 import { WhatsAppIcon } from '../components/Social';
 
 function ContactForm() {
@@ -236,6 +236,231 @@ function OfficeCard({ o, on, onClick, i }) {
   );
 }
 
+/* ---------- Contact hero ----------
+   Text on the left; on the right a "Mumbai office" card with a live IST clock, an open / closed
+   badge (Mon–Sat 9:45 AM – 6:30 PM), one-tap Call / WhatsApp / Email and the office cities. */
+function useIST() {
+  const get = () => {
+    const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', weekday: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).formatToParts(new Date());
+    const v = Object.fromEntries(parts.map((x) => [x.type, x.value]));
+    return { day: v.weekday, h: +v.hour % 24, m: +v.minute, s: +v.second }
+  };
+  const [t, setT] = useState(get);
+  useEffect(() => { const id = setInterval(() => setT(get()), 1000); return () => clearInterval(id) }, []);
+  return t;
+}
+
+// Which visual the Contact hero shows on the right: 'envelope' (opening letter) or 'clock' (live office clock card).
+const CONTACT_STYLE = 'envelope'
+
+/* "Envelope" hero visual: an envelope whose flap opens and a letter slides up carrying the
+   contact details, with a Shipal postage stamp and a postmark showing today's date. */
+function ContactEnvelope({ hq, wa }) {
+  const today = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', year: 'numeric' }).format(new Date()).toUpperCase();
+  const rows = [
+    [Mail, 'Email', company.email, `mailto:${company.email}`],
+    [Phone, 'Call', hq.phones[0].display, `tel:${hq.phones[0].tel}`],
+    [WhatsAppIcon, 'WhatsApp', hq.phones[0].display, wa],
+  ];
+  return (
+    <motion.div initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, delay: 0.3, ease }}
+      className="relative mx-auto h-[540px] w-full max-w-[520px] lg:ml-auto lg:mr-0">
+      <div aria-hidden className="absolute inset-x-0 bottom-0 top-24 -z-10 rounded-[2.4rem] bg-gradient-to-br from-sky/25 via-transparent to-navy/25 blur-2xl" />
+
+      {/* envelope back + open flap (behind the letter) */}
+      <div aria-hidden className="absolute inset-x-0 bottom-0 h-[230px] rounded-[1.75rem] bg-gradient-to-br from-[#0a1f4d] via-navy to-[#2f4fa3] shadow-[0_40px_80px_-35px_rgba(8,26,61,.7)]" />
+      <motion.div aria-hidden initial={{ scaleY: 0 }} animate={{ scaleY: 1 }} transition={{ duration: 0.8, delay: 0.6, ease }}
+        style={{ transformOrigin: 'bottom', clipPath: 'polygon(0 100%, 50% 0, 100% 100%)' }}
+        className="absolute inset-x-0 bottom-[214px] h-[120px] bg-gradient-to-t from-navy to-[#3a5bb8]" />
+
+      {/* letter */}
+      <motion.div initial={{ y: 200, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 1.1, delay: 1, ease }}
+        className="absolute inset-x-6 bottom-[60px] top-0 rounded-2xl bg-white p-5 shadow-[0_25px_50px_-25px_rgba(8,26,61,.55)] ring-1 ring-navy/10 sm:inset-x-9 sm:p-6">
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-sky-600">Dear shipper,</span>
+            <p className="mt-1 font-display text-lg font-bold leading-snug text-navy">Write to us — we reply within one working day.</p>
+          </div>
+          <div className="shrink-0 rotate-6 rounded-sm border-2 border-dashed border-navy/30 bg-white p-1 shadow-md">
+            <div className="grid h-16 w-14 place-items-center rounded-[2px] bg-gradient-to-br from-navy to-[#2f4fa3] text-center text-white">
+              <span><Ship size={18} className="mx-auto" /><span className="mt-1 block text-[8px] font-bold tracking-widest">SHIPAL</span><span className="block text-[7px] tracking-wider text-sky">MUMBAI</span></span>
+            </div>
+          </div>
+        </div>
+        <ul className="mt-4 space-y-2">
+          {rows.map(([I, l, v, href], i) => (
+            <motion.li key={l} initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 1.7 + i * 0.12, duration: 0.5, ease }}>
+              <a href={href} target={href.startsWith('http') ? '_blank' : undefined} rel="noopener noreferrer"
+                className="group flex items-center gap-3 rounded-xl bg-[#f4f7fc] px-3 py-2.5 ring-1 ring-navy/5 transition hover:bg-navy">
+                <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-white text-navy shadow-sm">{I === WhatsAppIcon ? <WhatsAppIcon className="size-4" /> : <I size={16} />}</span>
+                <span className="min-w-0">
+                  <span className="block text-[10px] font-semibold uppercase tracking-wider text-slate group-hover:text-white/70">{l}</span>
+                  <span className="block truncate text-sm font-bold text-navy group-hover:text-white">{v}</span>
+                </span>
+                <ArrowRightIcon />
+              </a>
+            </motion.li>
+          ))}
+        </ul>
+      </motion.div>
+
+      {/* envelope front pocket */}
+      <div aria-hidden className="absolute inset-x-0 bottom-0 h-[230px] overflow-hidden rounded-b-[1.75rem] [clip-path:polygon(0_0,50%_48%,100%_0,100%_100%,0_100%)]">
+        <div className="absolute inset-0 bg-gradient-to-br from-[#26449a] via-navy to-[#0a1f4d]" />
+        <div className="absolute inset-0 opacity-25 [background-image:radial-gradient(rgba(255,255,255,.3)_1px,transparent_1px)] [background-size:14px_14px]" />
+      </div>
+
+      {/* address + postmark */}
+      <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-5 text-white sm:p-6">
+        <div>
+          <span className="text-[10px] font-semibold uppercase tracking-[0.22em] text-sky">To · Corporate Office</span>
+          <p className="mt-1 text-sm font-semibold leading-snug">509, Nirma Plaza, Marol<br />Andheri East, Mumbai 400059</p>
+        </div>
+        <motion.div initial={{ opacity: 0, scale: 1.5, rotate: -30 }} animate={{ opacity: 1, scale: 1, rotate: -12 }} transition={{ delay: 2.2, duration: 0.5, ease: [0.34, 1.56, 0.64, 1] }}
+          className="grid size-20 shrink-0 place-items-center rounded-full border-2 border-dashed border-sky/70 text-center text-sky">
+          <span className="text-[9px] font-bold leading-tight tracking-wider">SHIPAL<br /><span className="text-[8px] text-white/80">{today}</span><br />MUMBAI</span>
+        </motion.div>
+      </div>
+    </motion.div>
+  );
+}
+
+function ArrowRightIcon() {
+  return <svg viewBox="0 0 24 24" className="ml-auto size-4 shrink-0 text-navy/40 transition group-hover:translate-x-0.5 group-hover:text-white" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 12h14M13 6l6 6-6 6" /></svg>;
+}
+
+function OfficeClockCard({ t, open, hq, wa, cities, h12, pad, hr, mn, sc }) {
+  return (
+        <motion.div
+          initial={{ opacity: 0, y: 40, rotateX: 12 }}
+          animate={{ opacity: 1, y: 0, rotateX: 0 }}
+          transition={{ duration: 1.1, delay: 0.35, ease }}
+          style={{ transformPerspective: 1200 }}
+          className="relative mx-auto w-full max-w-[520px] lg:ml-auto lg:mr-0"
+        >
+          <div aria-hidden className="absolute -inset-4 -z-10 rounded-[2.4rem] bg-gradient-to-br from-sky/30 via-transparent to-navy/25 blur-2xl" />
+          <div className="overflow-hidden rounded-[1.75rem] bg-white shadow-[0_40px_80px_-35px_rgba(8,26,61,.6)] ring-1 ring-navy/10">
+            {/* top: clock */}
+            <div className="relative flex items-center gap-5 overflow-hidden bg-gradient-to-br from-[#0a1f4d] via-navy to-[#2f4fa3] p-6 text-white">
+              <div aria-hidden className="absolute inset-0 opacity-30 [background-image:radial-gradient(rgba(255,255,255,.25)_1px,transparent_1px)] [background-size:16px_16px]" />
+              <svg viewBox="0 0 100 100" className="relative size-24 shrink-0 sm:size-28" aria-hidden>
+                <circle cx="50" cy="50" r="46" fill="rgba(255,255,255,.08)" stroke="rgba(255,255,255,.35)" strokeWidth="2" />
+                {Array.from({ length: 12 }).map((_, i) => (
+                  <line key={i} x1="50" y1="8" x2="50" y2={i % 3 ? 12 : 15} stroke="#fff" strokeOpacity={i % 3 ? 0.5 : 0.9} strokeWidth={i % 3 ? 1.5 : 2.5} strokeLinecap="round" transform={`rotate(${i * 30} 50 50)`} />
+                ))}
+                <line x1="50" y1="50" x2="50" y2="28" stroke="#fff" strokeWidth="4" strokeLinecap="round" transform={`rotate(${hr} 50 50)`} />
+                <line x1="50" y1="50" x2="50" y2="18" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" transform={`rotate(${mn} 50 50)`} />
+                <line x1="50" y1="56" x2="50" y2="14" stroke="#38bdf8" strokeWidth="1.4" strokeLinecap="round" transform={`rotate(${sc} 50 50)`} />
+                <circle cx="50" cy="50" r="3.5" fill="#38bdf8" />
+              </svg>
+              <div className="relative">
+                <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-sky">Mumbai · IST</span>
+                <div className="mt-1 font-display text-[clamp(2rem,3.4vw,2.6rem)] font-bold leading-none tabular-nums">{pad(h12)}:{pad(t.m)}<span className="ml-1.5 text-base font-semibold text-white/70">{t.h < 12 ? 'AM' : 'PM'}</span></div>
+                <span className={`mt-3 inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-bold ring-1 ${open ? 'bg-emerald-400/15 text-emerald-300 ring-emerald-300/40' : 'bg-amber-400/15 text-amber-200 ring-amber-300/40'}`}>
+                  <span className={`size-1.5 rounded-full ${open ? 'bg-emerald-400' : 'bg-amber-400'}`} />{open ? 'Office open now' : 'Office closed now'}
+                </span>
+              </div>
+            </div>
+
+            {/* hours */}
+            <div className="flex items-center justify-between gap-3 border-b border-navy/10 px-6 py-4 text-sm">
+              <span className="flex items-center gap-2 font-semibold text-navy"><Clock size={16} className="text-sky-600" /> Mon – Sat</span>
+              <span className="font-semibold text-navy/80">9:45 AM – 6:30 PM</span>
+            </div>
+
+            {/* quick actions */}
+            <div className="grid grid-cols-3 gap-2 p-4">
+              {[
+                [Phone, 'Call', `tel:${hq.phones[0].tel}`, 'from-navy to-[#2f4fa3]'],
+                [WhatsAppIcon, 'WhatsApp', wa, 'from-[#25D366] to-[#128C7E]'],
+                [Mail, 'Email', `mailto:${company.email}`, 'from-sky-600 to-sky'],
+              ].map(([I, l, href, g], i) => (
+                <motion.a key={l} href={href} target={href.startsWith('http') ? '_blank' : undefined} rel="noopener noreferrer"
+                  initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.9 + i * 0.1, duration: 0.5, ease }}
+                  className="group flex flex-col items-center gap-2 rounded-2xl bg-[#f4f7fc] px-2 py-4 text-sm font-semibold text-navy ring-1 ring-navy/5 transition hover:-translate-y-1 hover:bg-white hover:shadow-[0_16px_30px_-18px_rgba(8,26,61,.5)]">
+                  <span className={`grid size-11 place-items-center rounded-xl bg-gradient-to-br ${g} text-white shadow-md transition group-hover:scale-110`}>{I === WhatsAppIcon ? <WhatsAppIcon className="size-5" /> : <I size={19} />}</span>
+                  {l}
+                </motion.a>
+              ))}
+            </div>
+
+            {/* offices */}
+            <div className="flex flex-wrap items-center gap-2 border-t border-navy/10 bg-[#f8fafd] px-6 py-4">
+              <span className="mr-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-slate">Offices</span>
+              {cities.map((c, i) => (
+                <motion.span key={c} initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 1.2 + i * 0.08 }}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-semibold text-navy ring-1 ring-navy/10">
+                  <MapPin size={12} className="text-sky-600" />{c}
+                </motion.span>
+              ))}
+            </div>
+          </div>
+
+          {/* floating paper plane */}
+          <motion.div aria-hidden initial={{ opacity: 0, x: -30, y: 20 }} animate={{ opacity: 1, x: 0, y: [0, -8, 0] }}
+            transition={{ opacity: { delay: 1.4, duration: 0.6 }, x: { delay: 1.4, duration: 0.8, ease }, y: { delay: 2, duration: 3.5, repeat: Infinity, ease: 'easeInOut' } }}
+            className="absolute -left-5 -top-5 grid size-14 place-items-center rounded-2xl bg-white text-sky-600 shadow-[0_20px_40px_-15px_rgba(8,26,61,.5)] ring-1 ring-navy/10 sm:-left-8">
+            <Send size={22} className="-rotate-12" />
+          </motion.div>
+        </motion.div>
+  );
+}
+
+function ContactHero({ crumbs }) {
+  const t = useIST();
+  const mins = t.h * 60 + t.m;
+  const open = t.day !== 'Sun' && mins >= 9 * 60 + 45 && mins < 18 * 60 + 30;
+  const hq = offices.find((o) => o.primary) || offices[0];
+  const wa = `https://wa.me/${company.whatsapp}`;
+  const cities = [...new Set(offices.map((o) => (o.id === 'delhi' ? 'Delhi-NCR' : o.city)))];
+  const h12 = ((t.h + 11) % 12) + 1;
+  const pad = (n) => String(n).padStart(2, '0');
+  // analog clock hands
+  const hr = ((t.h % 12) + t.m / 60) * 30, mn = (t.m + t.s / 60) * 6, sc = t.s * 6;
+
+  return (
+    <section className="relative isolate overflow-hidden pb-4 pt-28 sm:pt-32">
+      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 [mask-image:linear-gradient(to_bottom,black_60%,transparent)]">
+        <div className="absolute -right-40 -top-40 h-[560px] w-[560px] rounded-full bg-sky/15 blur-[120px]" />
+        <div className="absolute -left-40 top-40 h-[420px] w-[420px] rounded-full bg-navy/10 blur-[120px]" />
+        <div className="dotgrid absolute inset-0 [mask-image:radial-gradient(ellipse_at_top_right,black,transparent_70%)]" />
+      </div>
+
+      <div className="wrap grid items-center gap-12 lg:grid-cols-[1.1fr_1fr] lg:gap-14">
+        {/* LEFT */}
+        <div>
+          <Reveal>
+            <span className="inline-flex items-center gap-2.5 rounded-full bg-white py-1.5 pl-1.5 pr-4 text-sm font-semibold text-navy shadow-[0_10px_30px_-15px_rgba(8,26,61,.45)] ring-1 ring-navy/10">
+              <span className="rounded-full bg-gradient-to-r from-navy to-[#2f4fa3] px-3 py-1 text-[11px] font-bold uppercase tracking-[0.18em] text-white">Contact us</span>
+              <span className="relative flex size-2"><span className={`absolute inline-flex size-full animate-ping rounded-full opacity-75 ${open ? 'bg-emerald-400' : 'bg-amber-400'}`} /><span className={`relative inline-flex size-2 rounded-full ${open ? 'bg-emerald-500' : 'bg-amber-500'}`} /></span>
+              {open ? 'We’re open now' : 'We’ll reply next working day'}
+            </span>
+          </Reveal>
+          <MaskHeading as="h1" immediate delay={0.3} className="mt-7 font-display text-[clamp(2.4rem,4.6vw,4.8rem)] font-extrabold leading-[1.02] tracking-[-0.02em] text-navy"
+            lines={['Let’s talk', <span key="b" className="bg-gradient-to-r from-[#2f4fa3] via-sky-600 to-sky bg-clip-text text-transparent">freight.</span>]} />
+          <Reveal delay={0.5}>
+            <p className="mt-8 max-w-xl border-l-[3px] border-sky pl-5 text-[clamp(17px,1.35vw,20px)] leading-relaxed text-navy/75">
+              We're here to help! Get in touch with one of our offices below.
+            </p>
+          </Reveal>
+          <Reveal delay={0.6} className="mt-8 flex flex-wrap gap-3 max-sm:[&_a]:px-5">
+            <Button to="/quote">Get a quote</Button>
+            <a href={wa} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 font-semibold text-navy ring-1 ring-navy/15 transition hover:bg-[#25D366] hover:text-white hover:ring-[#25D366]">
+              <WhatsAppIcon className="size-5" /> WhatsApp us
+            </a>
+          </Reveal>
+          <Reveal delay={0.7} className="mt-8 flex items-center gap-4 text-sm text-slate">
+            <span className="grid size-10 place-items-center rounded-xl bg-navy/5 text-navy ring-1 ring-navy/10"><MapPin size={18} /></span>
+            <span><b className="font-semibold text-navy">509, Nirma Plaza, Marol</b><br />Andheri East, Mumbai 400059</span>
+          </Reveal>
+        </div>
+
+        {CONTACT_STYLE === 'envelope' ? <ContactEnvelope hq={hq} wa={wa} /> : <OfficeClockCard t={t} open={open} hq={hq} wa={wa} cities={cities} h12={h12} pad={pad} hr={hr} mn={mn} sc={sc} />}
+      </div>
+    </section>
+  );
+}
+
 export default function Contact() {
   const crumbs = [{ label: 'Contact Us', to: '/contact' }];
   const [sel, setSel] = useState(offices[0].id);
@@ -255,7 +480,7 @@ export default function Contact() {
         jsonLd={[breadcrumbLd([{ label: 'Home', to: '/' }, ...crumbs]), { '@context': 'https://schema.org', '@type': 'LocalBusiness', '@id': `${SITE}/#mumbai`, name: 'Shipal Line India Pvt Ltd – Corporate Office', parentOrganization: { '@id': `${SITE}/#org` }, email: company.email, telephone: '+91-9833858509',
           address: { '@type': 'PostalAddress', streetAddress: '509, Nirma Plaza, Makwana Road, Marol, Near Marol Metro, Andheri East', addressLocality: 'Mumbai', postalCode: '400059', addressRegion: 'Maharashtra', addressCountry: 'IN' },
           openingHoursSpecification: [{ '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], opens: '09:45', closes: '18:30' }] }]} />
-      <PageHero title="Contact *Us*" text="We're here to help! Get in touch with one of our offices below." crumbs={crumbs} />
+      <ContactHero crumbs={crumbs} />
 
       {/* ---------- quick contact cards ---------- */}
       <section className="pt-14">

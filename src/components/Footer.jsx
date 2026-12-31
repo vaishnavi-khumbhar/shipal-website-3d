@@ -130,10 +130,10 @@ export default function Footer() {
         <ShipCta />
       </div>
 
-      {/* ---------- Two crossing ticker bands ---------- */}
-      <div className="relative z-10 mt-12 h-[130px] overflow-hidden sm:h-[170px]" aria-hidden>
+      {/* ---------- Two straight ticker bands ---------- */}
+      <div className="relative z-10 mt-12 overflow-hidden" aria-hidden>
         {/* back band: light, outlined words, moving right */}
-        <div className="absolute left-[-5%] top-1/2 w-[110%] -translate-y-1/2 rotate-[2.5deg] border-y border-navy/10 bg-[#eef5fb] py-3">
+        <div className="relative border-y border-navy/10 bg-[#eef5fb] py-3">
           <div className="flex w-max animate-[marquee_46s_linear_infinite_reverse]">
             {[0, 1].map((k) => (
               <div key={k} className="flex shrink-0 items-center">
@@ -147,7 +147,7 @@ export default function Footer() {
           </div>
         </div>
         {/* front band: navy, white words with icons, moving left */}
-        <div className="absolute left-[-5%] top-1/2 w-[110%] -translate-y-1/2 -rotate-[2.5deg] bg-gradient-to-r from-navy via-[#1d4a8f] to-navy py-3.5 shadow-[0_18px_40px_-18px_rgba(8,26,61,.7)]">
+        <div className="relative bg-gradient-to-r from-navy via-[#1d4a8f] to-navy py-3.5 shadow-[0_18px_40px_-18px_rgba(8,26,61,.7)]">
           <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-sky to-transparent" />
           <div className="flex w-max animate-[marquee_38s_linear_infinite]">
             {[0, 1].map((k) => (
@@ -166,7 +166,7 @@ export default function Footer() {
       </div>
 
       {/* ---------- Navy footer ---------- */}
-      <div className="relative -mt-6 bg-gradient-to-b from-[#061a3d] via-navy-900 to-[#0a2f66] pt-20 text-white">
+      <div className="relative bg-gradient-to-b from-[#061a3d] via-navy-900 to-[#0a2f66] pt-20 text-white">
         <div aria-hidden className="pointer-events-none absolute inset-0 opacity-[0.08] [background-image:radial-gradient(white_1px,transparent_1px)] [background-size:24px_24px]" />
         <div aria-hidden className="pointer-events-none absolute -left-40 top-20 size-[480px] rounded-full bg-sky/15 blur-[140px]" />
         <div aria-hidden className="pointer-events-none absolute -right-40 bottom-40 size-[420px] rounded-full bg-[#2f72c0]/25 blur-[140px]" />

@@ -2,8 +2,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Ship, Plane, FileCheck2, Warehouse, ArrowLeft, ArrowRight, Check, Loader2, Sparkles, Mail, Copy, AlertTriangle, PartyPopper } from 'lucide-react';
-import { api, ApiUnavailable } from '../lib/api';
+import { Ship, Plane, FileCheck2, Warehouse, ArrowLeft, ArrowRight, Check } from 'lucide-react';
 import { saveDraft, loadDraft, markDone } from '../lib/enquiry';
 import { company } from '../data/content.js';
 import { ease } from './ui';
@@ -53,9 +52,6 @@ export default function QuoteForm() {
   });
   const [err, setErr] = useState({});
   const [status, setStatus] = useState('idle');
-  const [summary, setSummary] = useState('');
-  const [sumBusy, setSumBusy] = useState(false);
-  const [copied, setCopied] = useState(false);
   useEffect(() => { if (status !== 'ok') saveDraft(d); }, [d, status]);
   const set = (k) => (e) => { const v = e?.target ? (e.target.type === 'checkbox' ? e.target.checked : e.target.value) : e; setD((x) => ({ ...x, [k]: v })); setErr((x) => ({ ...x, [k]: undefined })); };
   const ctx = { d, set, err };
@@ -102,29 +98,25 @@ export default function QuoteForm() {
     d.notes ? `Additional requirements: ${d.notes}` : null,
   ].filter(Boolean).join('\n'), [d, modeLabel]);
 
-  async function aiSummary() {
-    setSumBusy(true);
-    try {
-      const { reply } = await api.chat([{ role: 'user', content: `Summarise this freight enquiry for Shipal's quotation team in 4-6 crisp bullet points. Flag missing information the team should ask for. Do not invent prices or transit times.\n\n${plain}` }], 'summary');
-      setSummary(reply);
-    } catch { setErr((x) => ({ ...x, summary: 'AI summary is not connected on this deployment — your details will be sent exactly as entered.' })); }
-    finally { setSumBusy(false); }
-  }
-  async function submit(e) {
+  // Submit = open WhatsApp with the full enquiry pre-typed to Shipal's number.
+  const waLink = `https://wa.me/${company.whatsapp}?text=${encodeURIComponent(`New shipment enquiry – Shipal website\n\n${plain}`)}`;
+  function submit(e) {
     e.preventDefault();
     if (!validate(3)) return;
-    setStatus('sending');
-    try { await api.quote({ ...d, serviceLabel: modeLabel, summary, website: d.website || '' }); markDone(); setStatus('ok'); }
-    catch (ex) { setStatus(ex instanceof ApiUnavailable ? 'unavailable' : 'error'); }
+    if (d.website) return; // honeypot: bots fill this hidden field
+    const w = window.open(waLink, '_blank');
+    if (w) w.opener = null; else window.location.href = waLink; // popup blocked → open in the same tab
+    markDone();
+    setStatus('ok');
   }
-  const mailto = `mailto:${company.email}?subject=${encodeURIComponent(`Shipment Enquiry – ${modeLabel} – ${d.pol || ''} to ${d.pod || ''}`)}&body=${encodeURIComponent(plain)}`;
 
   if (status === 'ok') return (
     <motion.div initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.6, ease }} className="card p-10 text-center sm:p-14">
-      <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', delay: 0.2 }} className="mx-auto grid size-20 place-items-center rounded-full bg-brand text-white shadow-glow"><PartyPopper className="size-9" /></motion.span>
+      <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', delay: 0.2 }} className="mx-auto grid size-20 place-items-center rounded-full bg-brand text-white shadow-glow"><Ship className="size-9" /></motion.span>
       <h2 className="mt-7 text-3xl font-extrabold">Thank you, {d.name?.split(' ')[0]}!</h2>
-      <p className="lead mx-auto mt-4 max-w-md">Your shipment enquiry has been received. Shipal's team will review it and reply to <strong className="text-ink">{d.email}</strong>.</p>
-      <p className="mt-3 text-sm text-muted">Office hours: Mon – Sat, 9:45 AM – 6:30 PM</p>
+      <p className="lead mx-auto mt-4 max-w-md">WhatsApp has opened with your enquiry already typed. Just press <strong className="text-ink">Send</strong> in WhatsApp and our team will reply with options.</p>
+      <a href={waLink} target="_blank" rel="noopener noreferrer" className="mt-7 inline-flex min-h-12 items-center gap-2 rounded-full bg-[#25D366] px-7 font-semibold text-white shadow-[0_12px_28px_-10px_rgba(37,211,102,.8)] transition hover:-translate-y-0.5">Open WhatsApp again <ArrowRight className="size-4" /></a>
+      <p className="mt-4 text-sm text-muted">Office hours: Mon – Sat, 9:45 AM – 6:30 PM</p>
     </motion.div>
   );
 
@@ -194,12 +186,7 @@ export default function QuoteForm() {
                 <div className="rounded-3xl border border-line bg-soft p-5 sm:p-6">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <p className="font-display font-bold text-ink">Your enquiry</p>
-                    <button type="button" onClick={aiSummary} disabled={sumBusy} className="inline-flex min-h-10 items-center gap-2 rounded-full border border-brand/30 bg-white px-4 text-sm font-semibold text-brand disabled:opacity-60">
-                      {sumBusy ? <Loader2 className="size-4 animate-spin" /> : <Sparkles className="size-4" />} Organise with AI
-                    </button>
                   </div>
-                  {summary && <div className="mt-4 whitespace-pre-line rounded-2xl bg-white p-4 text-[16.5px] leading-relaxed text-ink ring-1 ring-brand/20"><p className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-brand"><Sparkles className="size-3.5" />AI summary for our team</p>{summary}</div>}
-                  {err.summary && <p className="mt-3 text-sm text-muted">{err.summary}</p>}
                   <pre className="mt-4 whitespace-pre-wrap font-sans text-sm leading-relaxed text-body">{plain}</pre>
                 </div>
                 <label className="flex items-start gap-3 text-[16.5px] text-ink">
@@ -207,17 +194,6 @@ export default function QuoteForm() {
                   <span>I agree that Shipal may contact me about this enquiry.</span>
                 </label>
                 {err.consent && <p className="-mt-3 text-sm text-red-600">{err.consent}</p>}
-                {status === 'unavailable' && (
-                  <div className="rounded-3xl border border-amber-300 bg-amber-50 p-5 text-[16.5px]">
-                    <p className="flex items-center gap-2 font-semibold text-amber-900"><AlertTriangle className="size-5" />Online submission isn't connected on this deployment yet.</p>
-                    <p className="mt-1.5 text-amber-900/80">Your enquiry has <strong>not</strong> been sent. Please email it to our team — the details are pre-filled.</p>
-                    <div className="mt-4 flex flex-wrap gap-2">
-                      <a href={mailto} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-brand px-5 font-semibold text-white"><Mail className="size-4" />Email {company.email}</a>
-                      <button type="button" onClick={async () => { try { await navigator.clipboard.writeText(plain); setCopied(true); } catch {} }} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-white px-5 font-semibold text-ink"><Copy className="size-4" />{copied ? 'Copied' : 'Copy details'}</button>
-                    </div>
-                  </div>
-                )}
-                {status === 'error' && <p className="rounded-2xl bg-red-50 p-4 text-red-700">Something went wrong while sending. Please try again or email {company.email}.</p>}
               </div>
             )}
           </motion.div>
@@ -229,8 +205,8 @@ export default function QuoteForm() {
         {step < 3 ? (
           <button type="button" onClick={next} className="inline-flex min-h-12 items-center gap-2 rounded-full bg-brand px-7 font-semibold text-white shadow-glow transition hover:-translate-y-0.5">Continue<ArrowRight className="size-4" /></button>
         ) : (
-          <button type="submit" disabled={status === 'sending'} className="inline-flex min-h-12 items-center gap-2 rounded-full bg-brand px-7 font-semibold text-white shadow-glow transition hover:-translate-y-0.5 disabled:opacity-60">
-            {status === 'sending' ? <><Loader2 className="size-4 animate-spin" />Sending…</> : <>Submit<ArrowRight className="size-4" /></>}
+          <button type="submit" className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[#25D366] px-7 font-semibold text-white shadow-glow transition hover:-translate-y-0.5 disabled:opacity-60">
+            <>Send<ArrowRight className="size-4" /></>
           </button>
         )}
       </div>

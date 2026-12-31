@@ -4,7 +4,7 @@ import { MotionConfig } from 'framer-motion'
 import RootLayout from './layouts/RootLayout.jsx'
 import Home from './pages/Home.jsx'
 import ChatWidget from './components/ChatWidget.jsx'
-import { WhatsAppIcon } from './components/Social.jsx'
+import WhatsAppFab from './components/WhatsAppFab.jsx'
 import { COMPANY } from './data/site.js'
 
 const About = lazy(() => import('./pages/About.jsx'))
@@ -48,15 +48,7 @@ export default function App() {
           </Routes>
         </Suspense>
       </RootLayout>
-      <a
-        href={COMPANY.whatsapp}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="Chat on WhatsApp"
-        className="fixed bottom-[88px] right-4 z-[60] grid size-14 place-items-center rounded-full bg-[#25D366] text-white shadow-[0_14px_30px_-8px_rgb(37_211_102/.7)] ring-4 ring-white transition hover:scale-110 sm:bottom-[104px] sm:right-6"
-      >
-        <WhatsAppIcon className="size-7" />
-      </a>
+      <WhatsAppFab />
       <ChatWidget />
     </MotionConfig>
   )

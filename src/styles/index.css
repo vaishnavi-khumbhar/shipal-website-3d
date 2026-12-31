@@ -49,7 +49,7 @@
   .container-x { @apply mx-auto w-full max-w-[1320px] px-5 sm:px-8 lg:px-12; }
   .eyebrow { @apply inline-flex items-center gap-2 text-sm font-medium text-sky-600; }
   .eyebrow::before { content: ""; @apply h-[7px] w-[7px] rounded-full bg-sky; box-shadow: 0 0 0 4px rgb(8 168 228 / .15); }
-  .display-xl { font-size: clamp(2.9rem, 7.4vw, 7.4rem); line-height: .95; letter-spacing: -0.01em; }
+  .display-xl { font-size: clamp(2.2rem, 4.6vw, 4.6rem); line-height: 1.05; letter-spacing: -0.01em; }
   .display-lg { font-size: clamp(2.3rem, 5vw, 4.6rem); line-height: 1; letter-spacing: -0.01em; }
   .display-md { font-size: clamp(1.9rem, 3.4vw, 3.1rem); line-height: 1.05; letter-spacing: -0.01em; }
   .muted-tail { color: inherit; }
@@ -91,3 +91,4 @@
 @keyframes pulse-ring { 0% { transform: scale(.6); opacity: .9 } 100% { transform: scale(2.4); opacity: 0 } }
 @keyframes scroll-dot { 0% { transform: translateY(0); opacity: 1 } 80% { transform: translateY(14px); opacity: 0 } 100% { opacity: 0 } }
 @keyframes route-flow { to { stroke-dashoffset: -320; } }
+@keyframes wa-wave { 0% { transform: scale(1); opacity: .9; } 100% { transform: scale(1.55); opacity: 0; } }

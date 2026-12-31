@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { motion, useScroll, useTransform, useReducedMotion } from 'framer-motion'
 import { Link } from 'react-router-dom'
-import { Award, Cpu, ShieldCheck, Handshake, Mountain, Globe2, Leaf, Eye, Ship, MapPin, Quote, ArrowUpRight, CalendarDays, FileText, Headphones, Building2, Star } from 'lucide-react'
+import { Anchor, Award, Cpu, ShieldCheck, Handshake, Mountain, Globe2, Leaf, Eye, Ship, MapPin, Quote, ArrowUpRight, CalendarDays, FileText, Headphones, Building2, Star } from 'lucide-react'
 import { SocialIcon } from '../components/Social.jsx'
 import { Seo, PageHero, Reveal, MaskHeading, Img, TiltCard, Button, CtaBand, Video, breadcrumbLd } from '../components/ui.jsx'
 import { IMG, VALUES, OFFICES, ABOUT, STORY, DIRECTOR } from '../data/site.js'
@@ -59,9 +59,20 @@ function DirectorPortrait() {
 
 function DirectorSection() {
   return (
-    <section className="relative overflow-hidden py-20 sm:py-28">
+    <section className="relative overflow-hidden pb-20 pt-6 sm:pb-28 sm:pt-8">
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 [mask-image:linear-gradient(to_bottom,transparent,black_15%,black_70%,transparent)]">
         <div className="dotgrid absolute inset-0 [mask-image:radial-gradient(ellipse_at_center,black,transparent_70%)]" />
+      </div>
+      {/* divider between the hero and the director */}
+      <div aria-hidden className="container-x mb-10 sm:mb-14">
+        <div className="flex items-center gap-4">
+          <motion.span initial={{ scaleX: 0 }} whileInView={{ scaleX: 1 }} viewport={{ once: true }} transition={{ duration: 1.2, ease }} className="h-px flex-1 origin-right bg-gradient-to-r from-transparent via-navy/25 to-navy/40" />
+          <motion.span initial={{ opacity: 0, scale: 0.5, rotate: -90 }} whileInView={{ opacity: 1, scale: 1, rotate: 0 }} viewport={{ once: true }} transition={{ duration: 0.8, delay: 0.4, ease }} className="relative grid size-12 place-items-center rounded-full bg-white text-navy shadow-[0_12px_30px_-12px_rgba(8,26,61,.5)] ring-1 ring-navy/10">
+            <span className="absolute inset-[-6px] rounded-full border border-dashed border-sky/50 animate-[spin_16s_linear_infinite]" />
+            <Anchor size={20} />
+          </motion.span>
+          <motion.span initial={{ scaleX: 0 }} whileInView={{ scaleX: 1 }} viewport={{ once: true }} transition={{ duration: 1.2, ease }} className="h-px flex-1 origin-left bg-gradient-to-l from-transparent via-navy/25 to-navy/40" />
+        </div>
       </div>
       <div className="container-x">
         <div className="grid gap-y-8 lg:grid-cols-12 lg:gap-x-16 lg:gap-y-0">
@@ -200,6 +211,325 @@ function TeamSection() {
   )
 }
 
+/* ---------- About hero ----------
+   Text on the left; on the right a navy "global network" card: animated routes from Mumbai
+   to Shipal's markets, floating info chips and a stats strip. */
+const ROUTES = [
+  { name: 'USA', x: 70, y: 120, c: [130, 40] },
+  { name: 'Europe', x: 205, y: 70, c: [205, 110] },
+  { name: 'Thailand', x: 420, y: 150, c: [330, 120] },
+  { name: 'Vietnam', x: 505, y: 95, c: [370, 60] },
+  { name: 'Malaysia', x: 470, y: 280, c: [360, 300] },
+]
+const HUB = { x: 250, y: 215 }
+// Which visual the About hero shows on the right: 'ticket' (cargo pass), 'collage' (photo collage + ship) or 'network' (route map).
+const HERO_STYLE = 'collage'
+const HERO_STATS = [['2021', 'Founded'], ['4', 'Offices'], ['5+', 'Global markets']]
+
+function NetworkCard({ reduced }) {
+  return (
+        <motion.div
+          initial={{ opacity: 0, y: 40, rotateY: -12 }}
+          animate={{ opacity: 1, y: 0, rotateY: 0 }}
+          transition={{ duration: 1.1, delay: 0.4, ease }}
+          style={{ transformPerspective: 1200 }}
+          className="relative mx-2 sm:mx-6 lg:mx-0"
+        >
+          <div aria-hidden className="absolute -inset-3 -z-10 rounded-[2.4rem] bg-gradient-to-br from-sky/30 via-transparent to-navy/20 blur-xl" />
+          <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#0a1f4d] via-navy to-[#2f4fa3] p-5 text-white shadow-[0_40px_90px_-40px_rgba(8,26,61,.8)] ring-1 ring-white/10 sm:p-7">
+            <div aria-hidden className="absolute inset-0 opacity-40 [background-image:radial-gradient(rgba(255,255,255,.22)_1px,transparent_1px)] [background-size:18px_18px] [mask-image:radial-gradient(ellipse_at_center,black,transparent_75%)]" />
+            <div className="relative flex items-center justify-between">
+              <span className="text-xs font-semibold uppercase tracking-[0.22em] text-sky">Global network</span>
+              <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-medium ring-1 ring-white/15">
+                <span className="relative flex size-2"><span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-75" /><span className="relative inline-flex size-2 rounded-full bg-emerald-400" /></span>
+                Sea &amp; Air
+              </span>
+            </div>
+
+            {/* route map */}
+            <svg viewBox="0 0 580 340" className="relative mt-2 w-full" aria-label="Routes from Mumbai to the USA, Europe, Thailand, Vietnam and Malaysia">
+              <defs>
+                <linearGradient id="ah-route" x1="0" x2="1"><stop offset="0" stopColor="#38bdf8" /><stop offset="1" stopColor="#ffffff" /></linearGradient>
+              </defs>
+              {ROUTES.map((r, i) => {
+                const d = `M${HUB.x},${HUB.y} Q${r.c[0]},${r.c[1]} ${r.x},${r.y}`
+                return (
+                  <g key={r.name}>
+                    <path d={d} fill="none" stroke="rgba(255,255,255,.12)" strokeWidth="2" />
+                    <motion.path d={d} fill="none" stroke="url(#ah-route)" strokeWidth="2.2" strokeDasharray="5 7" strokeLinecap="round"
+                      initial={{ pathLength: 0, opacity: 0 }} animate={{ pathLength: 1, opacity: 1 }} transition={{ duration: 1.4, delay: 0.9 + i * 0.18, ease }} />
+                    {!reduced && (
+                      <circle r="4" fill="#38bdf8">
+                        <animateMotion dur={`${3.2 + i * 0.5}s`} begin={`${1.6 + i * 0.3}s`} repeatCount="indefinite" path={d} />
+                      </circle>
+                    )}
+                    <motion.g initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 1.6 + i * 0.18, duration: 0.5 }} style={{ transformOrigin: `${r.x}px ${r.y}px` }}>
+                      <circle cx={r.x} cy={r.y} r="10" fill="rgba(56,189,248,.18)" />
+                      <circle cx={r.x} cy={r.y} r="4.5" fill="#fff" />
+                      <text x={r.x} y={r.y - 16} textAnchor="middle" className="fill-white font-semibold" fontSize="16">{r.name}</text>
+                    </motion.g>
+                  </g>
+                )
+              })}
+              {/* Mumbai hub */}
+              <circle cx={HUB.x} cy={HUB.y} r="26" fill="rgba(56,189,248,.15)">
+                {!reduced && <animate attributeName="r" values="16;34;16" dur="3s" repeatCount="indefinite" />}
+                {!reduced && <animate attributeName="opacity" values="1;0.2;1" dur="3s" repeatCount="indefinite" />}
+              </circle>
+              <circle cx={HUB.x} cy={HUB.y} r="9" fill="#38bdf8" stroke="#fff" strokeWidth="3" />
+              <rect x={HUB.x - 44} y={HUB.y + 18} width="88" height="26" rx="13" fill="#fff" />
+              <text x={HUB.x} y={HUB.y + 36} textAnchor="middle" fontSize="13" fontWeight="700" fill="#3c4183">Mumbai HQ</text>
+            </svg>
+
+            {/* stats strip */}
+            <div className="relative mt-3 grid grid-cols-3 divide-x divide-white/15 rounded-2xl bg-white/10 py-4 ring-1 ring-white/15 backdrop-blur-md">
+              {HERO_STATS.map(([v, l], i) => (
+                <motion.div key={l} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.2 + i * 0.12, duration: 0.5 }} className="text-center">
+                  <div className="font-display text-[clamp(1.4rem,2vw,1.9rem)] font-bold leading-none">{v}</div>
+                  <div className="mt-1.5 text-[11px] font-medium uppercase tracking-wider text-white/70 sm:text-xs">{l}</div>
+                </motion.div>
+              ))}
+            </div>
+          </div>
+
+          {/* floating chips */}
+          <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 1.4, duration: 0.6, ease }}
+            className="absolute -left-2 top-[58%] hidden items-center gap-3 rounded-2xl bg-white px-4 py-3 shadow-[0_20px_40px_-15px_rgba(8,26,61,.45)] ring-1 ring-navy/10 sm:-left-8 sm:flex">
+            <span className="grid size-10 place-items-center rounded-xl bg-gradient-to-br from-navy to-[#2f4fa3] text-white"><Ship size={18} /></span>
+            <span className="leading-tight"><span className="block text-[11px] font-semibold uppercase tracking-wider text-slate">Services</span><span className="block font-display text-sm font-bold text-navy">Ocean · Air · Reefer</span></span>
+          </motion.div>
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.6, duration: 0.6, ease }}
+            className="absolute -bottom-5 right-6 hidden items-center gap-3 rounded-2xl bg-white px-4 py-3 shadow-[0_20px_40px_-15px_rgba(8,26,61,.45)] ring-1 ring-navy/10 sm:flex">
+            <span className="grid size-10 place-items-center rounded-xl bg-sky/15 text-sky-600"><Globe2 size={18} /></span>
+            <span className="leading-tight"><span className="block text-[11px] font-semibold uppercase tracking-wider text-slate">Worldwide</span><span className="block font-display text-sm font-bold text-navy">Import &amp; Export</span></span>
+          </motion.div>
+        </motion.div>
+  )
+}
+
+/* "Cargo ticket" hero visual: a premium shipping-label / boarding-pass card with a moving
+   ship on the route, perforated stub, barcode and an "approved" stamp that drops in. */
+function CargoTicket() {
+  const reduced = useReducedMotion()
+  const rows = [['Shipper', 'Shipal Line India'], ['Mode', 'Ocean · Air'], ['Since', '2021'], ['Offices', '4 in India']]
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 50, rotate: -4 }}
+      animate={{ opacity: 1, y: 0, rotate: -2 }}
+      transition={{ duration: 1.1, delay: 0.4, ease }}
+      className="relative mx-3 sm:mx-8 lg:mx-0"
+    >
+      {/* second ticket peeking behind */}
+      <div aria-hidden className="absolute inset-0 translate-x-4 translate-y-4 rotate-[5deg] rounded-[1.75rem] bg-gradient-to-br from-sky/40 to-navy/30" />
+
+      <motion.div animate={reduced ? {} : { y: [0, -8, 0] }} transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
+        className="relative overflow-hidden rounded-[1.75rem] bg-white shadow-[0_40px_90px_-40px_rgba(8,26,61,.7)] ring-1 ring-navy/10">
+        {/* header */}
+        <div className="relative flex items-center justify-between bg-gradient-to-r from-[#0a1f4d] via-navy to-[#2f4fa3] px-6 py-4 text-white">
+          <div aria-hidden className="absolute inset-0 opacity-30 [background-image:radial-gradient(rgba(255,255,255,.3)_1px,transparent_1px)] [background-size:14px_14px]" />
+          <span className="relative whitespace-nowrap font-display text-base font-bold tracking-wide sm:text-lg">SHIPAL<span className="text-sky">.</span> CARGO PASS</span>
+          <span className="relative rounded-full bg-white/15 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] ring-1 ring-white/25">Priority</span>
+        </div>
+
+        {/* route */}
+        <div className="px-6 pt-6">
+          <div className="flex items-end justify-between">
+            <div>
+              <div className="text-[11px] font-semibold uppercase tracking-[0.2em] text-slate">From</div>
+              <div className="font-display text-[clamp(2.2rem,3.6vw,3.2rem)] font-bold leading-none text-navy">BOM</div>
+              <div className="mt-1 text-sm font-medium text-slate">Mumbai, India</div>
+            </div>
+            <div className="text-right">
+              <div className="text-[11px] font-semibold uppercase tracking-[0.2em] text-slate">To</div>
+              <div className="font-display text-[clamp(2.2rem,3.6vw,3.2rem)] font-bold leading-none text-sky-600">WORLD</div>
+              <div className="mt-1 text-sm font-medium text-slate">5+ global markets</div>
+            </div>
+          </div>
+          <div className="relative my-5 h-8">
+            <div className="absolute inset-x-0 top-1/2 border-t-2 border-dashed border-navy/20" />
+            <span className="absolute left-0 top-1/2 size-3 -translate-y-1/2 rounded-full bg-navy" />
+            <span className="absolute right-0 top-1/2 size-3 -translate-y-1/2 rounded-full bg-sky" />
+            <motion.span
+              className="absolute top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-full bg-gradient-to-br from-navy to-[#2f4fa3] text-white shadow-lg"
+              initial={{ left: '0%' }} animate={reduced ? { left: '45%' } : { left: ['2%', '88%', '2%'] }}
+              transition={{ duration: 9, repeat: Infinity, ease: 'easeInOut', delay: 1 }}
+            >
+              <Ship size={15} />
+            </motion.span>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {['USA', 'Europe', 'Thailand', 'Vietnam', 'Malaysia'].map((c, i) => (
+              <motion.span key={c} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.1 + i * 0.1 }}
+                className="rounded-full bg-sky/10 px-3 py-1 text-xs font-semibold text-navy ring-1 ring-sky/25">{c}</motion.span>
+            ))}
+          </div>
+        </div>
+
+        {/* perforation */}
+        <div className="relative my-6">
+          <span className="absolute -left-4 top-1/2 size-8 -translate-y-1/2 rounded-full bg-[#f3f6fb] ring-1 ring-navy/10" />
+          <span className="absolute -right-4 top-1/2 size-8 -translate-y-1/2 rounded-full bg-[#f3f6fb] ring-1 ring-navy/10" />
+          <div className="mx-6 border-t-2 border-dashed border-navy/15" />
+        </div>
+
+        {/* details + barcode */}
+        <div className="grid grid-cols-2 gap-x-6 gap-y-4 px-6">
+          {rows.map(([k, v]) => (
+            <div key={k}>
+              <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate">{k}</div>
+              <div className="mt-0.5 font-semibold text-navy">{v}</div>
+            </div>
+          ))}
+        </div>
+        <div className="mt-6 px-6 pb-6 pr-36">
+          <div aria-hidden className="flex h-12 items-end gap-[3px]">
+            {Array.from({ length: 30 }, (_, i) => (
+              <span key={i} className="block h-full bg-navy" style={{ width: [1, 2, 3, 1, 2][(i * 7) % 5], opacity: i % 6 === 0 ? 0.35 : 0.9 }} />
+            ))}
+          </div>
+          <span className="mt-2 block font-mono text-xs tracking-widest text-slate">SHP-2021-IN</span>
+        </div>
+
+        {/* stamp */}
+        <motion.div
+          initial={{ opacity: 0, scale: 2.2, rotate: -30 }}
+          animate={{ opacity: 1, scale: 1, rotate: -14 }}
+          transition={{ delay: 1.8, duration: 0.45, type: 'spring', stiffness: 260, damping: 16 }}
+          className="pointer-events-none absolute bottom-5 right-6 grid size-24 place-items-center rounded-full border-[3px] border-double border-sky-600/80 text-center text-sky-600/90"
+        >
+          <span className="text-[10px] font-bold uppercase leading-tight tracking-[0.14em]">Trusted<br /><span className="text-base">Partner</span><br />Since 2021</span>
+        </motion.div>
+      </motion.div>
+    </motion.div>
+  )
+}
+
+/* "Photo collage" hero visual: arch port photo, tilted air photo, floating Shipal ship,
+   rotating "since 2021" seal and a stats chip. */
+function AboutCollage({ reduced }) {
+  const ref = useRef(null)
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] })
+  const y1 = useTransform(scrollYProgress, [0, 1], reduced ? [0, 0] : [0, -60])
+  const y2 = useTransform(scrollYProgress, [0, 1], reduced ? [0, 0] : [0, 50])
+  const seal = 'SHIPAL LINE INDIA • SINCE 2021 • '
+  return (
+    <div ref={ref} className="relative mx-auto w-full max-w-[540px] pb-14 pt-4 sm:pb-16 lg:mx-0 lg:ml-auto">
+      <motion.div
+        initial={{ clipPath: 'inset(100% 0 0 0)' }}
+        animate={{ clipPath: 'inset(0% 0 0 0)' }}
+        transition={{ duration: 1.3, delay: 0.3, ease }}
+        style={{ y: y1 }}
+        className="relative ml-auto w-[78%] overflow-hidden rounded-b-[2rem] rounded-t-full shadow-[0_40px_80px_-35px_rgba(8,26,61,.6)] ring-[6px] ring-white"
+      >
+        <Img image={IMG.portSunrise} priority sizes="(min-width:1024px) 440px, 80vw" className="aspect-[6/7]" imgClassName="h-full w-full scale-105 object-cover" />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#061a3d]/75 via-[#061a3d]/10 to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 p-5 pb-16 text-right text-white sm:p-6 sm:pb-20">
+          <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-sky">Our promise</span>
+          <p className="mt-1 font-display text-lg font-bold leading-snug sm:text-xl">Efficiency &amp; reliability<br />in every shipment</p>
+        </div>
+      </motion.div>
+
+      <motion.div
+        initial={{ opacity: 0, x: -40, rotate: -8 }}
+        animate={{ opacity: 1, x: 0, rotate: -4 }}
+        transition={{ duration: 1, delay: 0.8, ease }}
+        style={{ y: y2 }}
+        className="absolute left-0 top-[14%] w-[40%] overflow-hidden rounded-3xl shadow-[0_30px_60px_-25px_rgba(8,26,61,.6)] ring-[5px] ring-white"
+      >
+        <Img image={IMG.air} sizes="220px" className="aspect-[3/4]" imgClassName="h-full w-full object-cover" />
+        <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-bold text-navy backdrop-blur">✈ Air freight</span>
+      </motion.div>
+
+      <motion.div
+        initial={{ opacity: 0, scale: 0.6 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 0.7, delay: 1.1, ease }}
+        className="absolute -right-1 -top-2 grid size-[112px] place-items-center rounded-full bg-white shadow-[0_20px_40px_-15px_rgba(8,26,61,.5)] ring-1 ring-navy/10 sm:size-[128px]"
+      >
+        <svg viewBox="0 0 100 100" className={`absolute inset-0 size-full ${reduced ? '' : 'animate-[spin_18s_linear_infinite]'}`} aria-hidden>
+          <defs><path id="seal-c" d="M50,50 m-38,0 a38,38 0 1,1 76,0 a38,38 0 1,1 -76,0" /></defs>
+          <text fontSize="9.2" fontWeight="700" letterSpacing="2.4" fill="#3c4183"><textPath href="#seal-c" textLength="236" lengthAdjust="spacing">{seal}</textPath></text>
+        </svg>
+        <span className="grid size-12 place-items-center rounded-full bg-gradient-to-br from-navy to-[#2f4fa3] text-white shadow-lg sm:size-14"><Anchor size={22} /></span>
+      </motion.div>
+
+      <motion.img
+        src={`${BASE}images/shipal-ship-3d.png`}
+        alt="Shipal container ship"
+        initial={{ opacity: 0, x: -80 }}
+        animate={reduced ? { opacity: 1, x: 0 } : { opacity: 1, x: 0, y: [0, -8, 0] }}
+        transition={reduced ? { duration: 1, delay: 1 } : { opacity: { duration: 1, delay: 1 }, x: { duration: 1.2, delay: 1, ease }, y: { duration: 4, repeat: Infinity, ease: 'easeInOut', delay: 2.2 } }}
+        className="pointer-events-none absolute -left-4 bottom-6 w-[55%] drop-shadow-[0_25px_25px_rgba(8,26,61,.35)] sm:-left-10"
+      />
+
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 1.4, duration: 0.6, ease }}
+        className="absolute bottom-0 right-2 flex divide-x divide-navy/10 rounded-2xl bg-white py-3 shadow-[0_20px_40px_-15px_rgba(8,26,61,.45)] ring-1 ring-navy/10"
+      >
+        {HERO_STATS.map(([v, l]) => (
+          <div key={l} className="px-3.5 text-center sm:px-5">
+            <div className="font-display text-xl font-bold leading-none text-navy sm:text-2xl">{v}</div>
+            <div className="mt-1 text-[10px] font-semibold uppercase tracking-wider text-slate sm:text-[11px]">{l}</div>
+          </div>
+        ))}
+      </motion.div>
+    </div>
+  )
+}
+
+function AboutHero() {
+  const reduced = useReducedMotion()
+  const [first, second] = [ABOUT.heading.split(' with ')[0], `with ${ABOUT.heading.split(' with ')[1]}`]
+  return (
+    <section className="relative isolate overflow-hidden pb-2 pt-28 sm:pt-32">
+      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 [mask-image:linear-gradient(to_bottom,black_60%,transparent)]">
+        <div className="absolute -right-40 -top-40 h-[560px] w-[560px] rounded-full bg-sky/15 blur-[120px]" />
+        <div className="absolute -left-40 top-40 h-[420px] w-[420px] rounded-full bg-navy/10 blur-[120px]" />
+        <div className="dotgrid absolute inset-0 [mask-image:radial-gradient(ellipse_at_top_right,black,transparent_70%)]" />
+      </div>
+
+      <div className="container-x grid items-center gap-10 lg:grid-cols-[1.1fr_1fr] lg:gap-14">
+        {/* LEFT */}
+        <div className="lg:self-start lg:pt-6">
+          <Reveal>
+            <span className="inline-flex items-center gap-2.5 rounded-full bg-white py-1.5 pl-1.5 pr-4 text-sm font-semibold text-navy shadow-[0_10px_30px_-15px_rgba(8,26,61,.45)] ring-1 ring-navy/10">
+              <span className="rounded-full bg-gradient-to-r from-navy to-[#2f4fa3] px-3 py-1 text-[11px] font-bold uppercase tracking-[0.18em] text-white">About us</span>
+              <span className="relative flex size-2"><span className="absolute inline-flex size-full animate-ping rounded-full bg-sky opacity-75" /><span className="relative inline-flex size-2 rounded-full bg-sky" /></span>
+              Shipal Line India · Since 2021
+            </span>
+          </Reveal>
+          <MaskHeading as="h1" immediate delay={0.3} className="mt-7 font-display text-[clamp(2.2rem,3.45vw,3.8rem)] font-extrabold leading-[1.04] tracking-[-0.02em] text-navy" lines={[first, (
+            <span key="m">
+              with Precision{' '}
+              <span className="relative inline-block bg-gradient-to-r from-[#2f4fa3] via-sky-600 to-sky bg-clip-text text-transparent">
+                Logistics
+              </span>
+            </span>
+          )]} />
+          <Reveal delay={0.5}>
+            <p className="mt-8 max-w-xl border-l-[3px] border-sky pl-5 text-[clamp(17px,1.35vw,20px)] leading-relaxed text-navy/75">{ABOUT.intro}</p>
+          </Reveal>
+          <Reveal delay={0.6} className="mt-8 flex flex-wrap gap-3 max-sm:[&_a]:px-5">
+            <Button to="/contact">Talk to our team</Button>
+            <Button to="/services" variant="ghost">Our services</Button>
+          </Reveal>
+          <Reveal delay={0.7} className="mt-8 flex flex-wrap gap-2.5">
+            {[[MapPin, 'Headquartered in Mumbai'], [Ship, 'Sea · Air · Reefer'], [Globe2, 'Import & Export']].map(([I, t]) => (
+              <span key={t} className="inline-flex items-center gap-2 rounded-2xl bg-white/80 px-3 py-2 text-[13px] font-semibold text-navy ring-1 ring-navy/10 backdrop-blur transition hover:-translate-y-0.5 hover:ring-sky/50">
+                <span className="grid size-7 place-items-center rounded-lg bg-sky/15 text-sky-600"><I size={15} /></span>{t}
+              </span>
+            ))}
+          </Reveal>
+        </div>
+
+        {HERO_STYLE === 'collage' ? <AboutCollage reduced={reduced} /> : HERO_STYLE === 'ticket' ? <CargoTicket /> : <NetworkCard reduced={reduced} />}
+      </div>
+    </section>
+  )
+}
+
 export default function About() {
   return (
     <>
@@ -209,9 +539,7 @@ export default function About() {
         path="/about"
         jsonLd={breadcrumbLd([{ label: 'Home', to: '/' }, { label: 'About', to: '/about' }])}
       />
-      <PageHero eyebrow="About us" title={ABOUT.heading.split(' with ')[0]} muted={`with ${ABOUT.heading.split(' with ')[1]}`} intro={ABOUT.intro}>
-        <Button to="/contact" variant="ghost">Talk to our team</Button>
-      </PageHero>
+      <AboutHero />
       <DirectorSection />
       <TeamSection />
 

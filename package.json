@@ -17,6 +17,8 @@
   "dependencies": {
     "@fontsource-variable/archivo": "^6.0.1",
     "@fontsource-variable/karla": "^6.0.0",
+    "@fontsource/be-vietnam-pro": "^6.0.2",
+    "@fontsource/poppins": "^6.0.0",
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
     "cors": "^2.8.6",

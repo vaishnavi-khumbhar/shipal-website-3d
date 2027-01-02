@@ -2,14 +2,8 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, HashRouter } from 'react-router-dom'
 import App from './App.jsx'
-// Headings: DM Sans
-import '@fontsource-variable/dm-sans'
-// Body text, menu, buttons: Poppins
-import '@fontsource/poppins/400.css'
-import '@fontsource/poppins/500.css'
-import '@fontsource/poppins/600.css'
-import '@fontsource/poppins/700.css'
-// Paragraphs: Jost (Futura-style)
+// Headings: Sora (same as cogoport.com) — loaded from Google Fonts in index.html
+// Paragraphs, menu, buttons and all other text: Jost
 import '@fontsource-variable/jost'
 import './styles/index.css'
 

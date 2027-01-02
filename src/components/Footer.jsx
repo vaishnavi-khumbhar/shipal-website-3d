@@ -26,7 +26,7 @@ function FLink({ to, children }) {
 function ColHead({ children }) {
   return (
     <div className="flex flex-col items-center lg:items-start">
-      <h3 className="font-sans text-[14px] font-bold uppercase tracking-[.18em] text-white">{children}</h3>
+      <h3 className="font-display text-[14px] font-bold uppercase tracking-[.18em] text-white">{children}</h3>
       <motion.span initial={{ scaleX: 0 }} whileInView={{ scaleX: 1 }} viewport={{ once: true }} transition={{ duration: 1, ease, delay: 0.3 }} className="mt-2.5 block h-[3px] w-12 origin-left rounded-full bg-gradient-to-r from-sky to-white/60" />
     </div>
   )

@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^6.0.1",
+    "@fontsource-variable/jost": "^6.0.2",
     "@fontsource-variable/karla": "^6.0.0",
     "@fontsource/be-vietnam-pro": "^6.0.2",
     "@fontsource/poppins": "^6.0.0",

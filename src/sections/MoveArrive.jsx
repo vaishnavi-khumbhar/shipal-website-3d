@@ -40,8 +40,8 @@ export default function MoveArrive() {
         {/* Stage: the type and the 3D crane share this box only, so nothing can run into the caption below */}
         <div className="relative mt-14 flex h-[44svh] flex-col justify-center sm:mt-24 sm:h-auto sm:min-h-0 sm:flex-1">
           <div className="relative select-none font-display font-bold uppercase leading-[0.82] tracking-[-0.01em]" aria-hidden>
-            <p className="ma-move whitespace-nowrap text-[min(26vw,30vh)] lg:text-[min(19vw,28vh)]"><span className="bg-gradient-to-r from-navy via-[#2b3a8f] to-sky bg-clip-text text-transparent">Move</span></p>
-            <p className="ma-arrive whitespace-nowrap text-right text-[min(26vw,30vh)] lg:text-[min(19vw,28vh)]"><span className="bg-gradient-to-r from-sky via-[#2b3a8f] to-navy bg-clip-text text-transparent">Arrive</span></p>
+            <p className="ma-move whitespace-nowrap font-display text-[min(18vw,22vh)] sm:text-[min(23vw,28vh)] lg:text-[min(19vw,28vh)]"><span className="bg-gradient-to-r from-navy via-[#2b3a8f] to-sky bg-clip-text text-transparent">Move</span></p>
+            <p className="ma-arrive whitespace-nowrap text-right font-display text-[min(18vw,22vh)] sm:text-[min(23vw,28vh)] lg:text-[min(19vw,28vh)]"><span className="bg-gradient-to-r from-sky via-[#2b3a8f] to-navy bg-clip-text text-transparent">Arrive</span></p>
           </div>
           <div className="absolute inset-0 z-10">
             {can3D ? (

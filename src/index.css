@@ -11,7 +11,7 @@
   --color-mist: #eef6fb;
   --color-ink: #20243a;
   --color-slate: #4a5068;
-  --font-display: "Archivo Variable", "Archivo", system-ui, sans-serif;
+  --font-display: "Cormorant Garamond Variable", "Cormorant Garamond", Georgia, serif;
   --font-sans: "Karla Variable", "Karla", system-ui, sans-serif;
   /* Larger, easier-to-read text sizes across the whole site */
   --text-xs: 0.8125rem;

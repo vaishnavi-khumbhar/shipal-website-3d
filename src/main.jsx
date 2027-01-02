@@ -2,11 +2,8 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, HashRouter } from 'react-router-dom'
 import App from './App.jsx'
-// Headings: Be Vietnam Pro
-import '@fontsource/be-vietnam-pro/500.css'
-import '@fontsource/be-vietnam-pro/600.css'
-import '@fontsource/be-vietnam-pro/700.css'
-import '@fontsource/be-vietnam-pro/800.css'
+// Headings: DM Sans
+import '@fontsource-variable/dm-sans'
 // Body text, menu, buttons: Poppins
 import '@fontsource/poppins/400.css'
 import '@fontsource/poppins/500.css'

@@ -11,7 +11,7 @@
   --color-mist: #eef6fb;
   --color-ink: #20243a;
   --color-slate: #4a5068;
-  --font-display: "Be Vietnam Pro", system-ui, sans-serif;
+  --font-display: "DM Sans Variable", "DM Sans", system-ui, sans-serif;
   --font-sans: "Poppins", system-ui, sans-serif;
   --font-para: "Jost Variable", "Jost", "Futura PT", Futura, system-ui, sans-serif;
   /* Larger, easier-to-read text sizes across the whole site */
@@ -40,7 +40,7 @@
   html.lenis, html.lenis body { height: auto; }
   .lenis.lenis-smooth { scroll-behavior: auto !important; }
   body { @apply bg-white text-ink font-sans; overflow-x: clip; font-weight: 450; font-size: 1.0625rem; }
-  h1, h2, h3, h4 { @apply font-display text-navy; font-weight: 700; letter-spacing: -0.01em; }
+  h1, h2, h3, h4 { @apply font-display text-navy; font-weight: 800; letter-spacing: -0.03em; }
   /* paragraphs & lead text: Futura-style geometric font (Jost) */
   p, .lead, blockquote, li > p { font-family: var(--font-para); letter-spacing: 0.005em; }
   ::selection { background: var(--color-sky); color: white; }

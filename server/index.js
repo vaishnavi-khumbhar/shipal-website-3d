@@ -65,7 +65,7 @@ app.post('/api/quote', async (req, res) => {
     .map(([k, v]) => `<tr><td style="padding:6px 12px;color:#5B6779">${clean(k, 60)}</td><td style="padding:6px 12px;color:#202B3C"><b>${clean(v)}</b></td></tr>`).join('');
   const subject = isContact
     ? `Website enquiry – ${clean(b.subject || b.name, 120)}`
-    : `Quote request – ${clean(b.serviceLabel, 40)} – ${clean(b.originCity, 40)} → ${clean(b.destCity, 40)}`;
+    : `Quote request – ${clean(b.serviceLabel, 40)} – ${clean(b.pol || b.originCity, 40)} → ${clean(b.pod || b.destCity, 40)}`;
   try {
     await transporter.sendMail({
       from: process.env.MAIL_FROM, to: process.env.QUOTE_TO_EMAIL || 'importgroup@shipal.in', replyTo: clean(b.email, 200), subject,

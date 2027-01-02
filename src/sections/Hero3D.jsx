@@ -102,10 +102,10 @@ export default function Hero3D() {
         <div aria-hidden className="pointer-events-none absolute -left-40 top-1/3 h-[520px] w-[520px] rounded-full bg-sky/20 blur-[120px]" />
 
         {/* Chapter 1 */}
-        <div className="hc-1 absolute inset-0 flex items-start pb-6 pt-[6.5rem] sm:items-center sm:pb-[clamp(6rem,15vh,9rem)] sm:pt-32 lg:pt-[7.5rem]">
+        <div className="hc-1 absolute inset-0 flex items-start pb-6 pt-[6.5rem] sm:items-center sm:pb-10 sm:pt-32 lg:pt-[7.5rem]">
           {/* text hugs the left edge on every screen width so it never runs into the 3D ship */}
-          <div className="w-full px-5 sm:px-10 lg:px-[5vw]">
-            <div className="max-w-[640px] xl:max-w-[800px]">
+          <div className="w-full px-5 max-sm:h-full sm:px-10 lg:px-[5vw]">
+            <div className="max-w-[640px] max-sm:flex max-sm:h-full max-sm:flex-col xl:max-w-[800px]">
               {/* navy → sky pill, same colours as the navbar */}
               <h1 className="inline-flex items-center gap-2.5 rounded-full bg-white/90 py-1.5 pl-2 pr-5 font-display text-[clamp(13px,min(1.3vw,2.7vh),17px)] font-bold leading-tight text-navy shadow-[0_12px_28px_-16px_rgba(8,26,61,.5)] ring-1 ring-white backdrop-blur-md">
                 <span aria-hidden className="grid size-6 shrink-0 place-items-center rounded-full bg-gradient-to-r from-sky-600 to-sky"><span className="size-2 rounded-full bg-white" /></span>
@@ -127,19 +127,18 @@ export default function Hero3D() {
                   </span>,
                 ]}
               />
-              <p className="mt-[clamp(0.6rem,2vh,1.25rem)] max-w-[500px] border-l-[3px] border-sky pl-4 text-[clamp(14.5px,2.3vh,17px)] sm:text-[clamp(17px,2.8vh,20px)] font-medium leading-relaxed text-navy/85 [text-shadow:0_1px_12px_rgba(255,255,255,.8)]">
+              <div>
+              <p className="mt-[clamp(0.6rem,2vh,1.25rem)] max-w-[500px] max-sm:pr-14 border-l-[3px] border-sky pl-4 text-[clamp(14.5px,2.3vh,17px)] sm:text-[clamp(17px,2.8vh,20px)] font-medium leading-relaxed text-navy/85 [text-shadow:0_1px_12px_rgba(255,255,255,.8)]">
                 {COMPANY.heroText}
               </p>
-              {/* both buttons stay on one line on phones */}
-              <div className="mt-[clamp(1rem,3vh,2rem)] flex flex-nowrap gap-2 sm:flex-wrap sm:gap-3">
+              {/* phones: buttons stacked one below the other */}
+              <div className="mt-[clamp(1rem,3vh,2rem)] flex flex-col items-start gap-2.5 sm:flex-row sm:flex-wrap sm:gap-3">
                 <Button to="/quote" variant="sky" className="max-sm:gap-2 max-sm:py-2 max-sm:pl-4 max-sm:pr-2 max-sm:text-[14px]">Get a quote</Button>
                 <Button to="/services" variant="outline" className="bg-white/80 backdrop-blur-md max-sm:gap-2 max-sm:py-2 max-sm:pl-4 max-sm:pr-2 max-sm:text-[14px]">Explore our services</Button>
               </div>
-              {/* phones: facts sit right under the buttons, so they can never overlap them */}
-              <HeroStats inline />
+              </div>
             </div>
           </div>
-          <HeroStats />
         </div>
 
         {/* Chapter 2 */}

@@ -436,7 +436,7 @@ function AboutCollage({ reduced }) {
         style={{ y: y2 }}
         className="absolute left-0 top-[14%] w-[40%] overflow-hidden rounded-3xl shadow-[0_30px_60px_-25px_rgba(8,26,61,.6)] ring-[5px] ring-white"
       >
-        <Img image={IMG.air} sizes="220px" className="aspect-[3/4]" imgClassName="h-full w-full object-cover" />
+        <div className="aspect-[3/4]"><img src={`${BASE}images/deck-air.png`} alt="Cargo plane flying over a port at sunset" className="h-full w-full object-cover" loading="eager" /></div>
         <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-bold text-navy backdrop-blur">✈ Air freight</span>
       </motion.div>
 

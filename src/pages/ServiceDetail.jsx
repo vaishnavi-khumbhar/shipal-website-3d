@@ -245,6 +245,117 @@ const layoutFor = (heading, index) => {
   return [FeatureGrid, FlowSteps, CodeTiles][index] || CodeTiles
 }
 
+/* Split "About this service" block: text + highlights on the left, a framed, floating video on the right. */
+function ServiceFilm({ s, groups, a, name }) {
+  const ref = useRef(null)
+  const reduced = useReducedMotion()
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] })
+  const vy = useTransform(scrollYProgress, [0, 1], reduced ? ['0%', '0%'] : ['6%', '-6%'])
+  const Icon = MODE_ICON[s.slug] || s.icon || Ship
+  const points = (groups[0]?.items || []).slice(0, 4).map(([t]) => t.split(' — ')[0])
+  return (
+    <section ref={ref} className="relative overflow-hidden py-14 sm:py-20">
+      {/* soft background: dotted grid + light navy glow */}
+      <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,#ffffff_0%,#eef3fb_55%,#ffffff_100%)]" />
+      <div aria-hidden className="absolute inset-0 -z-10 opacity-60 [background-image:radial-gradient(rgba(60,65,131,.14)_1px,transparent_1px)] [background-size:22px_22px] [mask-image:radial-gradient(ellipse_at_70%_50%,black,transparent_70%)]" />
+      <div aria-hidden className="absolute -right-32 top-10 -z-10 h-[420px] w-[420px] rounded-full bg-sky/20 blur-[110px]" />
+
+      <div className="container-x grid items-center gap-10 lg:grid-cols-[1fr_1.15fr] lg:gap-16">
+        {/* LEFT: content */}
+        <motion.div
+          initial={{ opacity: 0, x: -40 }}
+          whileInView={{ opacity: 1, x: 0 }}
+          viewport={{ once: true, margin: '-80px' }}
+          transition={{ duration: 0.9, ease }}
+          className="order-2 lg:order-1"
+        >
+          <span className="inline-flex items-center gap-2 rounded-full bg-navy/5 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-sky-600 ring-1 ring-navy/10">
+            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-sky" /> About this service
+          </span>
+          <h2 className="mt-5 font-display text-[clamp(2rem,3.4vw,3.2rem)] font-bold leading-[1.05] text-navy">
+            {s.title}
+            <span className="relative ml-3 inline-grid size-[1.1em] translate-y-[0.12em] place-items-center rounded-2xl bg-gradient-to-br from-navy to-[#2f4fa3] text-white shadow-[0_12px_30px_-10px_rgba(60,65,131,.8)]">
+              <Icon className="size-[0.55em]" />
+            </span>
+          </h2>
+          <span aria-hidden className="mt-5 block h-[3px] w-16 overflow-hidden rounded-full bg-navy/10">
+            <motion.span className="block h-full w-full rounded-full bg-gradient-to-r from-navy to-sky" initial={{ x: '-100%' }} whileInView={{ x: 0 }} viewport={{ once: true }} transition={{ duration: 1, delay: 0.3, ease }} />
+          </span>
+          <p className="mt-6 text-[clamp(17px,1.35vw,20px)] leading-relaxed text-navy/80">
+            {s.short.split(' ').map((w, k) => (
+              <motion.span key={k} className="inline-block" initial={{ opacity: 0, y: 12 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.3 + k * 0.025, duration: 0.5 }}>
+                {w}&nbsp;
+              </motion.span>
+            ))}
+          </p>
+
+          {points.length > 0 && (
+            <ul className="mt-8 grid gap-3 sm:grid-cols-2">
+              {points.map((t, i) => (
+                <motion.li
+                  key={t}
+                  initial={{ opacity: 0, y: 16 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: 0.5 + i * 0.1, duration: 0.5, ease }}
+                  className="group flex items-center gap-3 rounded-2xl bg-white px-4 py-3.5 text-[15px] font-semibold text-navy shadow-[0_10px_30px_-18px_rgba(8,26,61,.45)] ring-1 ring-navy/10 transition hover:-translate-y-0.5 hover:ring-sky/50"
+                >
+                  <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-sky/15 text-sky-600 transition group-hover:bg-navy group-hover:text-white"><Check className="size-4" /></span>
+                  {t}
+                </motion.li>
+              ))}
+            </ul>
+          )}
+
+          <div className="mt-9 flex flex-wrap items-center gap-3">
+            <Button to={s.soon ? '/contact' : `/quote?mode=${s.slug}`}>{s.soon ? 'Enquire now' : `Get ${a} ${name} quote`}</Button>
+            <a href={COMPANY.whatsapp} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full px-5 py-3 font-semibold text-navy ring-1 ring-navy/15 transition hover:bg-[#25D366] hover:text-white hover:ring-[#25D366]">
+              <WhatsAppIcon className="size-5" /> Chat on WhatsApp
+            </a>
+          </div>
+        </motion.div>
+
+        {/* RIGHT: framed video */}
+        <motion.div
+          initial={{ opacity: 0, x: 40, rotate: 1.5 }}
+          whileInView={{ opacity: 1, x: 0, rotate: 0 }}
+          viewport={{ once: true, margin: '-80px' }}
+          transition={{ duration: 1, ease }}
+          className="relative order-1 mb-3 mr-3 sm:mb-6 sm:mr-6 lg:order-2"
+        >
+          {/* offset navy frame behind the video */}
+          <div aria-hidden className="absolute -bottom-3 -right-3 left-6 top-6 rounded-[2rem] bg-gradient-to-br from-navy to-[#2f4fa3] sm:-bottom-6 sm:-right-6 sm:left-10 sm:top-10" />
+          {/* dashed route ring */}
+          <div aria-hidden className="absolute -left-5 -top-5 hidden size-28 rounded-full border-2 border-dashed border-sky/50 [animation:hero-spin_22s_linear_infinite] sm:block" />
+
+          <motion.div style={{ y: vy }} className="relative overflow-hidden rounded-[2rem] shadow-[0_40px_80px_-35px_rgba(8,26,61,.65)] ring-4 ring-white">
+            <Video k={s.video} className="aspect-[4/3] lg:aspect-[5/4]" />
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#061a3d]/45 via-transparent to-transparent" />
+            <span className="absolute left-4 top-4 inline-flex items-center gap-2 rounded-full bg-white/90 px-3.5 py-1.5 text-sm font-semibold text-navy shadow-lg backdrop-blur-md">
+              <span className="h-2 w-2 animate-pulse rounded-full bg-red-500" /> {s.title} in action
+            </span>
+          </motion.div>
+
+          {/* floating badge */}
+          <motion.div
+            initial={{ opacity: 0, y: 20, scale: 0.9 }}
+            whileInView={{ opacity: 1, y: 0, scale: 1 }}
+            viewport={{ once: true }}
+            transition={{ delay: 0.6, duration: 0.6, ease }}
+            className="absolute -bottom-6 left-4 flex items-center gap-3 rounded-2xl bg-white px-4 py-3 shadow-[0_20px_40px_-15px_rgba(8,26,61,.5)] ring-1 ring-navy/10 sm:left-8"
+          >
+            <span className="grid size-11 place-items-center rounded-xl bg-gradient-to-br from-navy to-[#2f4fa3] text-white"><Icon className="size-5" /></span>
+            <span className="leading-tight">
+              <span className="block text-xs font-semibold uppercase tracking-wider text-slate">Worldwide</span>
+              <span className="block font-display text-base font-bold text-navy">Import &amp; Export</span>
+            </span>
+          </motion.div>
+        </motion.div>
+      </div>
+    </section>
+  )
+}
+
 export default function ServiceDetail() {
   const { slug } = useParams()
   const s = SERVICES.find((x) => x.slug === slug)
@@ -283,41 +394,8 @@ export default function ServiceDetail() {
         </section>
       )}
 
-      {/* service film: video with a readable glass caption panel */}
-      <section className="mx-auto max-w-[1600px] px-3 pt-8 sm:px-5 sm:pt-12">
-        <Reveal className="relative overflow-hidden rounded-3xl shadow-[0_40px_80px_-40px_rgba(8,26,61,.55)]">
-          <Video k={s.video} className="aspect-[4/5] sm:aspect-[16/9] lg:aspect-[21/9]" />
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#061a3d]/85 via-[#061a3d]/40 to-transparent" />
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-[#061a3d]/80 to-transparent" />
-          <span className="absolute right-5 top-5 inline-flex items-center gap-2 rounded-full bg-white/15 px-3.5 py-1.5 text-sm font-medium text-white ring-1 ring-white/25 backdrop-blur-md sm:right-8 sm:top-8">
-            <span className="h-2 w-2 animate-pulse rounded-full bg-red-500" /> {s.title} in action
-          </span>
-          <motion.div
-            initial={{ opacity: 0, x: -50 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, margin: '-80px' }}
-            transition={{ duration: 1, ease }}
-            className="absolute inset-x-4 bottom-4 max-w-xl rounded-2xl bg-[#061a3d]/70 p-6 ring-1 ring-white/15 backdrop-blur-md sm:inset-x-auto sm:bottom-10 sm:left-10 sm:p-8"
-          >
-            <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-sky"><span className="h-1.5 w-1.5 rounded-full bg-sky" /> About this service</span>
-            <span aria-hidden className="mt-3 block h-[3px] w-12 rounded-full bg-sky" />
-            <p className="mt-4 text-[clamp(16px,1.3vw,19px)] font-medium leading-relaxed text-white">
-              {s.short.split(' ').map((w, k) => (
-                <motion.span
-                  key={k}
-                  className="inline-block"
-                  initial={{ opacity: 0, y: 12 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: 0.4 + k * 0.03, duration: 0.5 }}
-                >
-                  {w}&nbsp;
-                </motion.span>
-              ))}
-            </p>
-          </motion.div>
-        </Reveal>
-      </section>
+      {/* service film: content on one side, framed video on the other */}
+      <ServiceFilm s={s} groups={groups} a={a} name={name} />
 
       {(s.why || s.closing) && (
         <section className="container-x pt-8 sm:pt-12">

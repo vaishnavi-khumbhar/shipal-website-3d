@@ -3,7 +3,6 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Mail, Phone, Clock, MapPin, ExternalLink, Loader2, Send, CheckCircle2, AlertTriangle, Navigation, Ship } from 'lucide-react';
 import { company, offices } from '../data/content.js';
 import { LAND } from '../data/officeMapLand.js';
-import { api, ApiUnavailable } from '../lib/api';
 import { Seo, Tilt, PageHero, Reveal, MaskHeading, Button, SectionHead, breadcrumbLd, SITE, fadeUp, stagger, ease } from '../components/ui';
 import { WhatsAppIcon } from '../components/Social';
 
@@ -12,18 +11,19 @@ function ContactForm() {
   const [err, setErr] = useState({});
   const [status, setStatus] = useState('idle');
   const set = (k) => (e) => { setD((x) => ({ ...x, [k]: e.target.value })); setErr((x) => ({ ...x, [k]: undefined })); };
-  async function submit(e) {
+  const waText = ['New message – Shipal website', '', d.subject ? `Subject: ${d.subject}` : null, `Message: ${d.message || ''}`, '', `Name: ${d.name || ''}`, `Email: ${d.email || ''}`, d.phone ? `Phone: ${d.phone}` : null].filter((x) => x !== null).join('\n');
+  const waLink = `https://wa.me/${company.whatsapp}?text=${encodeURIComponent(waText)}`;
+  function submit(e) {
     e.preventDefault();
     const er = {};
     if (!d.name?.trim()) er.name = 'Please enter your name';
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.email || '')) er.email = 'Please enter a valid email';
     if (!d.message?.trim() || d.message.trim().length < 10) er.message = 'Please write a short message';
     setErr(er); if (Object.keys(er).length) return;
-    setStatus('sending');
-    try { await api.quote({ type: 'contact', ...d }); setStatus('ok'); }
-    catch (ex) { setStatus(ex instanceof ApiUnavailable ? 'unavailable' : 'error'); }
+    const w = window.open(waLink, '_blank');
+    if (w) w.opener = null; else window.location.href = waLink;
+    setStatus('ok');
   }
-  const mailto = `mailto:${company.email}?subject=${encodeURIComponent(d.subject || 'Website enquiry')}&body=${encodeURIComponent(`${d.message || ''}\n\n${d.name || ''}\n${d.phone || ''}`)}`;
   const field = (k, label, type = 'text', req, auto) => (
     <div>
       <label htmlFor={`c-${k}`} className="label">{label}{req && <span className="text-heading">&nbsp;*</span>}</label>
@@ -33,22 +33,15 @@ function ContactForm() {
       {err[k] && <p className="mt-1.5 text-sm text-red-600">{err[k]}</p>}
     </div>
   );
-  if (status === 'ok') return <div className="card p-10 text-center"><CheckCircle2 className="mx-auto size-14 text-heading" /><h3 className="mt-5 text-2xl font-extrabold">Message received</h3><p className="mt-2 text-body">Thank you — our team will reply to {d.email}.</p></div>;
+  if (status === 'ok') return <div className="card p-10 text-center"><CheckCircle2 className="mx-auto size-14 text-heading" /><h3 className="mt-5 text-2xl font-extrabold">Almost done!</h3><p className="mt-2 text-body">WhatsApp has opened with your message typed. Press <strong>Send</strong> in WhatsApp to reach our team.</p><a href={waLink} target="_blank" rel="noopener noreferrer" className="mt-6 inline-flex min-h-12 items-center gap-2 rounded-full bg-[#25D366] px-6 font-semibold text-white"><WhatsAppIcon className="size-5" />Open WhatsApp again</a></div>;
   return (
     <form onSubmit={submit} noValidate className="card space-y-5 p-6 shadow-lift sm:p-10">
       <h2 className="text-3xl font-extrabold">Send us a message</h2>
       <div className="grid gap-5 sm:grid-cols-2">{field('name', 'Name', 'text', true, 'name')}{field('email', 'Email', 'email', true, 'email')}</div>
       <div className="grid gap-5 sm:grid-cols-2">{field('phone', 'Phone', 'tel', false, 'tel')}{field('subject', 'Subject')}</div>
       {field('message', 'Message', 'textarea', true)}
-      {status === 'unavailable' && (
-        <div className="rounded-3xl border border-amber-300 bg-amber-50 p-4 text-amber-900">
-          <p className="flex items-center gap-2 font-semibold"><AlertTriangle className="size-5" />Online sending isn't connected on this deployment yet.</p>
-          <p className="mt-1 text-sm">Your message has <strong>not</strong> been sent. <a href={mailto} className="font-semibold underline">Send it by email instead</a> — it's pre-filled.</p>
-        </div>
-      )}
-      {status === 'error' && <p className="rounded-2xl bg-red-50 p-4 text-red-700">Something went wrong. Please try again or email {company.email}.</p>}
-      <button disabled={status === 'sending'} className="inline-flex min-h-12 items-center gap-2 rounded-full btn-logo px-7 font-semibold text-white shadow-glow transition hover:-translate-y-0.5 disabled:opacity-60">
-        {status === 'sending' ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />}Send message
+      <button className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[#25D366] px-7 font-semibold text-white shadow-[0_12px_28px_-10px_rgba(37,211,102,.8)] transition hover:-translate-y-0.5">
+        <Send className="size-4" />Send
       </button>
     </form>
   );

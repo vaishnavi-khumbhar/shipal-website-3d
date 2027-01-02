@@ -22,9 +22,56 @@ async function call(path, opts = {}) {
   return data;
 }
 
+/* ---------- Email fallback (no server needed) ----------
+   FormSubmit (formsubmit.co) emails every enquiry to company.email. The very first enquiry
+   sends an "Activate form" email to that inbox — click Activate once, then all enquiries arrive. */
+const LABELS = {
+  serviceLabel: 'Shipment mode', pol: 'Port of loading (POL)', pod: 'Port of discharge (POD)', finalDest: 'Final destination',
+  ready: 'Cargo ready date', container: 'Type of container', commodity: 'Commodity', cargoType: 'Cargo type',
+  weight: 'Cargo weight (MT)', containers: 'No. of containers', freeDays: 'Detention free days',
+  name: 'Name', company: 'Company name', email: 'Email', mobile: 'Mobile no.', phone: 'Phone',
+  subject: 'Subject', message: 'Message', notes: 'Additional notes', summary: 'AI summary',
+};
+async function emailViaFormSubmit(p) {
+  if (p.website) return { ok: true }; // honeypot: bots fill this hidden field
+  const isContact = p.type === 'contact';
+  const subject = isContact
+    ? `Website enquiry – ${p.subject || p.name || ''}`
+    : `Shipment enquiry – ${p.serviceLabel || ''} – ${p.pol || ''} to ${p.pod || ''}`;
+  const body = { _subject: subject, _template: 'table', _captcha: 'false', _replyto: p.email };
+  for (const [k, v] of Object.entries(p)) {
+    if (!v || ['website', 'consent', 'type', 'mode'].includes(k)) continue;
+    body[LABELS[k] || k] = String(v);
+  }
+  let res;
+  try {
+    res = await fetch(`https://formsubmit.co/ajax/${company.email}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify(body),
+    });
+  } catch (err) {
+    throw new ApiUnavailable(`formsubmit unreachable (${err?.message || 'network'})`);
+  }
+  const raw = await res.text();
+  let data = {};
+  try { data = JSON.parse(raw); } catch { /* not JSON */ }
+  if (!res.ok || String(data.success) !== 'true') throw new ApiUnavailable(data.message || `formsubmit HTTP ${res.status}: ${raw.slice(0, 120)}`);
+  return { ok: true };
+}
+
 export const api = {
   chat: (messages, mode = 'assistant') => call('/chat', { method: 'POST', body: JSON.stringify({ messages, mode }) }),
-  quote: (payload) => call('/quote', { method: 'POST', body: JSON.stringify(payload) }),
+  // Quote & contact forms: our own server first; if it isn't connected (e.g. GitHub Pages),
+  // the enquiry is emailed through FormSubmit straight to company.email.
+  quote: async (payload) => {
+    try {
+      return await call('/quote', { method: 'POST', body: JSON.stringify(payload) });
+    } catch (e) {
+      if (!(e instanceof ApiUnavailable)) throw e;
+      return emailViaFormSubmit(payload);
+    }
+  },
   track: (id) => call(`/track?id=${encodeURIComponent(id)}`),
   health: () => call('/health'),
 };

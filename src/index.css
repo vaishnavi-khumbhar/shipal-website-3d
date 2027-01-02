@@ -13,6 +13,7 @@
   --color-slate: #4a5068;
   --font-display: "Be Vietnam Pro", system-ui, sans-serif;
   --font-sans: "Poppins", system-ui, sans-serif;
+  --font-para: "Jost Variable", "Jost", "Futura PT", Futura, system-ui, sans-serif;
   /* Larger, easier-to-read text sizes across the whole site */
   --text-xs: 0.8125rem;
   --text-sm: 0.9375rem;
@@ -40,6 +41,8 @@
   .lenis.lenis-smooth { scroll-behavior: auto !important; }
   body { @apply bg-white text-ink font-sans; overflow-x: clip; font-weight: 450; font-size: 1.0625rem; }
   h1, h2, h3, h4 { @apply font-display text-navy; letter-spacing: -0.005em; }
+  /* paragraphs & lead text: Futura-style geometric font (Jost) */
+  p, .lead, blockquote, li > p { font-family: var(--font-para); letter-spacing: 0.005em; }
   ::selection { background: var(--color-sky); color: white; }
   :focus-visible { outline: 2px solid var(--color-sky); outline-offset: 3px; border-radius: 6px; }
   img { user-select: none; }
@@ -96,3 +99,12 @@
 @keyframes kenburns { from { transform: scale(1.06) translate3d(0,0,0) } to { transform: scale(1.18) translate3d(-2%,-1.5%,0) } }
 @keyframes kenburns { from { transform: scale(1.02) translate3d(0,0,0) } to { transform: scale(1.08) translate3d(-1%,-0.8%,0) } }
 @keyframes wa-wave { 0% { transform: scale(1); opacity: .9; } 100% { transform: scale(1.55); opacity: 0; } }
+/* Mobile: tighter vertical spacing between sections (desktop unchanged).
+   Unlayered, so it wins over the Tailwind padding utilities on small screens only. */
+@media (max-width: 639.98px) {
+  section.py-16, section.py-20, section.py-24, section.py-28, section.py-32 { padding-top: 2.25rem; padding-bottom: 2.25rem; }
+  section.pb-16, section.pb-20, section.pb-24, section.pb-28 { padding-bottom: 2.25rem; }
+  section.pt-14, section.pt-16, section.pt-20 { padding-top: 2.25rem; }
+  section.mt-24, section.mt-20 { margin-top: 2rem; }
+  section.sec { padding-top: 2.25rem; padding-bottom: 2.25rem; }
+}

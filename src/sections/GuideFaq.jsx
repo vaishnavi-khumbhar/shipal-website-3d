@@ -5,9 +5,9 @@ import { MaskHeading, Reveal } from '../components/ui.jsx'
 export function GuideSection() {
   return (
     <section className="container-x py-20 sm:py-28">
-      <div className="mb-12 max-w-3xl">
+      <div className="mb-12 max-w-3xl lg:max-w-none">
         <Reveal><span className="eyebrow">Shipping guide</span></Reveal>
-        <MaskHeading className="display-lg mt-5" lines={['Sea or air?', <span key="m" className="muted-tail">Find your starting point.</span>]} />
+        <MaskHeading className="display-md mt-5 lg:whitespace-nowrap lg:text-[clamp(2rem,3.3vw,3.4rem)]" lines={[<span key="m">Sea or air? <span className="muted-tail">Find your starting point.</span></span>]} />
       </div>
       <Reveal><ShippingGuide /></Reveal>
     </section>

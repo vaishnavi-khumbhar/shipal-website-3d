@@ -71,13 +71,14 @@ export default function ServicesShowcase() {
   }
 
   return (
-    <section className="relative overflow-hidden bg-white py-24 sm:py-32">
+    <section className="relative overflow-hidden bg-white pb-16 pt-8 sm:py-32">
       <div className="container-x">
         {/* heading row */}
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <Reveal><span className="eyebrow">What we do</span></Reveal>
-            <MaskHeading className="display-md mt-4 font-semibold text-navy" lines={['Three freight services.', 'One partner behind them.']} />
+            <MaskHeading className="mt-4 text-[clamp(1.9rem,6vw,2.6rem)] font-semibold leading-[1.08] tracking-[-0.01em] text-navy lg:whitespace-nowrap lg:text-[clamp(1.9rem,2.75vw,2.9rem)]" lines={['Comprehensive Freight Solutions. One Trusted Partner!']} />
+            <motion.span aria-hidden initial={{ scaleX: 0 }} whileInView={{ scaleX: 1 }} viewport={{ once: true }} transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1], delay: 0.3 }} className="mt-5 block h-[4px] w-24 origin-left rounded-full bg-gradient-to-r from-navy to-sky" />
           </div>
           <Reveal delay={0.1} className="flex items-center gap-4">
             <NavButton dir={-1} onClick={() => go(-1)} />

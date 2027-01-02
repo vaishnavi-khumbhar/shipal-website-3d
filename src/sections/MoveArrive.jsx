@@ -57,7 +57,7 @@ export default function MoveArrive() {
           <h2 className="max-w-xl font-display text-[clamp(1.25rem,3.6vh,1.9rem)] font-semibold leading-tight text-navy">
             Enabling cargo worldwide. <span>Precision logistics from pickup to final delivery.</span>
           </h2>
-          <p className="shrink-0 pr-16 text-sm text-slate">Ocean · Air · Customs · Warehousing</p>
+          <p className="shrink-0 pr-16 text-sm text-slate">Ocean · Air · Reefer</p>
         </div>
       </div>
     </section>

@@ -8,6 +8,9 @@ import { NAV, SERVICES, COMPANY, SOCIAL } from '../data/site.js'
 import { socialPath, WhatsAppIcon } from './Social.jsx'
 import { getLenis } from '../hooks/useSmoothScroll.js'
 
+// Office telephone shown in the navbar "Call us" (WhatsApp number stays on the WhatsApp icon)
+const TEL = { display: '022-4455 3345', href: '+912244553345' }
+
 const SOCIAL_HOVER = {
   instagram: 'hover:bg-gradient-to-tr hover:from-[#f9ce34] hover:via-[#ee2a7b] hover:to-[#6228d7]',
   facebook: 'hover:bg-[#1877f2]',
@@ -88,7 +91,7 @@ export default function Navbar() {
           <div className="rounded-[21px] bg-white/95 backdrop-blur-xl lg:rounded-[25px]">
             {/* ----- mobile / tablet: call · logo · menu ----- */}
             <div className="grid grid-cols-[1fr_auto_1fr] items-center px-2.5 py-2 lg:hidden">
-              <a href={`tel:${COMPANY.phoneHref}`} aria-label={`Call ${COMPANY.phone}`} className="grid h-11 w-11 place-items-center rounded-2xl bg-sky-50 text-navy ring-1 ring-sky/20"><Phone size={18} /></a>
+              <a href={`tel:${TEL.href}`} aria-label={`Call ${TEL.display}`} className="grid h-11 w-11 place-items-center rounded-2xl bg-sky-50 text-navy ring-1 ring-sky/20"><Phone size={18} /></a>
               <Link to="/" aria-label="Shipal home"><img src={logo} alt="Shipal" width="140" height="38" className="h-8 w-auto sm:h-9" /></Link>
               <div className="flex justify-end">
                 <button type="button" onClick={() => setOpen(true)} className="grid h-11 w-11 place-items-center rounded-2xl bg-gradient-to-br from-navy-900 to-sky-600 text-white shadow-glow" aria-label="Open menu" aria-expanded={open}><Menu size={20} /></button>
@@ -99,9 +102,9 @@ export default function Navbar() {
             <div className="hidden lg:block">
               <div className={`grid grid-cols-[1fr_auto_1fr] items-center gap-6 px-5 transition-all duration-500 ${scrolled ? 'pt-1' : 'pt-1.5'}`}>
                 <div className="flex items-center gap-5 text-[13.5px] font-semibold text-navy-900">
-                  <a href={`tel:${COMPANY.phoneHref}`} className="group flex items-center gap-2.5 transition hover:text-sky-600">
+                  <a href={`tel:${TEL.href}`} className="group flex items-center gap-2.5 transition hover:text-sky-600">
                     <span className="grid size-8 place-items-center rounded-xl bg-sky-50 text-sky-600 ring-1 ring-sky/20 transition duration-300 group-hover:bg-sky group-hover:text-white group-hover:ring-sky"><Phone size={15} /></span>
-                    <span className="leading-tight"><span className="block text-[10.5px] font-semibold uppercase tracking-[0.14em] text-slate">Call us</span>{COMPANY.phone}</span>
+                    <span className="leading-tight"><span className="block text-[10.5px] font-semibold uppercase tracking-[0.14em] text-slate">Call us</span>{TEL.display}</span>
                   </a>
                   <span aria-hidden className="hidden h-7 w-px bg-navy/10 xl:block" />
                   <a href={`mailto:${COMPANY.email}`} className="group hidden items-center gap-2.5 transition hover:text-sky-600 xl:flex">
@@ -178,7 +181,7 @@ export default function Navbar() {
             </nav>
             <div className="space-y-2 border-t border-white/10 px-5 pb-6 pt-4 text-sm text-white/70">
               <Link to="/quote" className="mb-3 flex items-center justify-center gap-2 rounded-full bg-white py-3.5 text-base font-bold text-navy">Get a quote<ArrowUpRight size={18} /></Link>
-              <a href={`tel:${COMPANY.mobileHref}`} className="flex items-center gap-2"><Phone size={15} /> {COMPANY.mobile}</a>
+              <a href={`tel:${TEL.href}`} className="flex items-center gap-2"><Phone size={15} /> {TEL.display}</a>
               <a href={`mailto:${COMPANY.email}`} className="flex items-center gap-2"><Mail size={15} /> {COMPANY.email}</a>
               <div className="flex gap-2 pt-3">
                 {SOCIAL.filter((x) => x.url).map((x) => (
